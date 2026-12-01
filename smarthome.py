@@ -117,9 +117,17 @@ def update_status():
         if cards[name][1].cget("text") == "Offline":
             problems += names[name] + " har mistet forbindelsen. "
     if problems:
-        warning.config(text="⚠ Offline-advarsel: " + problems, bg="#fff4cc", fg="#8a5a00")
+        text, bg, fg = "⚠ Offline-advarsel: " + problems, "#fff4cc", "#8a5a00"
     else:
-        warning.config(text="⚠ Offline-advarsel: Ingen advarsler", bg="#d6f5df", fg="#1e7a3c")
+        text, bg, fg = "⚠ Offline-advarsel: Ingen advarsler", "#d6f5df", "#1e7a3c"
+    warning.config(text=text, bg=bg, fg=fg)
+    home_warning.config(text=text, bg=bg, fg=fg)
+
+
+def show_lamp(is_on):
+    # The start page: the status text and the text on the lamp button
+    home_lamp.config(text="Pære: " + ("Tændt" if is_on else "Slukket"))
+    lamp_button.config(text="Sluk" if is_on else "Tænd")
 
 
 def show_data(name, data):
@@ -127,12 +135,14 @@ def show_data(name, data):
     text = None
     if name == TEMP and "temperature" in data:
         text = str(data["temperature"]) + " °C"
+        home_temp.config(text="Temp: " + text)
     elif name == MOTION and "occupancy" in data:
         text = "Bevægelse" if data["occupancy"] else "Ingen bevægelse"
         motion_changed(data["occupancy"])
     elif name == BULB and "state" in data:
         text = "Tændt" if data["state"] == "ON" else "Slukket"
         bulb_button.config(text="Sluk pære" if data["state"] == "ON" else "Tænd pære")
+        show_lamp(data["state"] == "ON")
     elif name == BUTTON and data.get("action"):
         cards[BUTTON][0].config(text=data["action"])
         add_event("Knap: " + data["action"])
@@ -259,6 +269,27 @@ def toggle_bulb():
     send_to_bulb({"state": "TOGGLE"})  # TOGGLE = on if off, off if on
 
 
+def show_page(page, size):
+    root.geometry(size)
+    page.tkraise()  # bring the page to the front
+
+
+def show_home():
+    show_page(home_page, "480x620")
+
+
+def show_data_page():
+    show_page(data_page, "480x620")
+
+
+def show_log_page():
+    show_page(log_page, "480x620")
+
+
+def show_advanced():
+    show_page(advanced_page, "980x420")
+
+
 def pick_color():
     rgb, hex_color = colorchooser.askcolor(title="Vælg farve")
     if hex_color:  # empty if the user pressed Cancel
@@ -277,15 +308,93 @@ def make_button(parent, text, command, bg=BLUE, fg="white"):
 
 # ---------- Build the window ----------
 
+def make_page(page, title):
+    # A small page: a title with a "Tilbage" button, and a white panel below it
+    top = tk.Frame(page, bg=BG)
+    top.pack(fill="x", padx=16, pady=(14, 6))
+    tk.Label(top, text=title, bg=BG, fg=DARK, font=(FONT, 20, "bold")).pack(side="left")
+    make_button(top, "Tilbage", show_home, LIGHT, DARK).pack(side="right")
+    panel = tk.Frame(page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
+                     padx=12, pady=10)
+    panel.pack(fill="both", expand=True, padx=16, pady=(0, 16))
+    return panel
+
+
 root = tk.Tk()
 root.title("Smart Home")
-root.geometry("980x640")
 root.configure(bg=BG)
 root.columnconfigure(0, weight=1)
-root.rowconfigure(2, weight=1)
+root.rowconfigure(0, weight=1)
+
+# Four pages on top of each other. show_page brings one of them to the front.
+home_page = tk.Frame(root, bg=BG)
+data_page = tk.Frame(root, bg=BG)
+log_page = tk.Frame(root, bg=BG)
+advanced_page = tk.Frame(root, bg=BG)
+for page in (home_page, data_page, log_page, advanced_page):
+    page.grid(row=0, column=0, sticky="nsew")
+
+# ===== Start page =====
+
+home_warning = tk.Label(home_page, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
+home_warning.pack(side="bottom", fill="x", padx=16, pady=(6, 14))
+make_button(home_page, "Avanceret", show_advanced, LIGHT, DARK).place(relx=1.0, x=-16, y=14, anchor="ne")
+
+home_box = tk.Frame(home_page, bg=BG)
+home_box.pack(expand=True)
+tk.Label(home_box, text=TITLE, bg=BG, fg=DARK, font=(FONT, 26, "bold")).pack(pady=(0, 18))
+
+tk.Label(home_box, text="Aktuel status", bg=BG, fg=GREY, font=(FONT, 12)).pack(anchor="w")
+status_card = tk.Frame(home_box, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
+                       padx=24, pady=14)
+status_card.pack(fill="x", pady=(4, 18))
+home_temp = tk.Label(status_card, text="Temp: --", bg=WHITE, fg=RED, font=(FONT, 18, "bold"), anchor="w")
+home_temp.pack(fill="x")
+home_lamp = tk.Label(status_card, text="Pære: --", bg=WHITE, fg=DARK, font=(FONT, 18, "bold"), anchor="w")
+home_lamp.pack(fill="x")
+
+lamp_row = tk.Frame(home_box, bg=BG)
+lamp_row.pack(pady=(0, 14))
+tk.Label(lamp_row, text="Lampe", bg=WHITE, fg=DARK, font=(FONT, 14, "bold"), padx=26, pady=10,
+         highlightbackground=BORDER, highlightthickness=1).pack(side="left")
+tk.Label(lamp_row, text=":", bg=BG, fg=DARK, font=(FONT, 14, "bold")).pack(side="left", padx=12)
+lamp_button = make_button(lamp_row, "Tænd", toggle_bulb)
+lamp_button.config(font=(FONT, 14, "bold"), padx=26, pady=10)
+lamp_button.pack(side="left")
+
+nav_row = tk.Frame(home_box, bg=BG)
+nav_row.pack()
+for button_text, target in (("Data", show_data_page), ("Log", show_log_page)):
+    nav_button = make_button(nav_row, button_text, target, WHITE, DARK)
+    nav_button.config(font=(FONT, 14, "bold"), padx=34, pady=10, relief="solid", bd=1)
+    nav_button.pack(side="left", padx=8)
+
+# ===== Data page =====
+
+data_panel = make_page(data_page, "Data")
+buttons = tk.Frame(data_panel, bg=WHITE)
+buttons.pack(side="bottom", fill="x", pady=(8, 0))
+make_button(buttons, "Opdater", refresh_table).pack(side="left")
+make_button(buttons, "Slet valgte", delete_selected, LIGHT, DARK).pack(side="left", padx=(6, 0))
+tk.Label(data_panel, text=f"{'Tid':<8}{'Enhed':<13}Værdi", bg=WHITE, fg=GREY,
+         font=("Consolas", 10, "bold"), anchor="w").pack(fill="x")
+table = tk.Listbox(data_panel, font=("Consolas", 10), bd=0, highlightthickness=0,
+                   selectmode="extended")
+table.pack(fill="both", expand=True)
+
+# ===== Log page =====
+
+event_panel = make_page(log_page, "Log")
+events_list = tk.Listbox(event_panel, font=(FONT, 10), bd=0, highlightthickness=0)
+events_list.pack(fill="both", expand=True)
+
+# ===== Advanced page: status badges and one card for each device =====
+
+advanced_page.columnconfigure(0, weight=1)
+advanced_page.rowconfigure(2, weight=1)
 
 # Top: title and two status badges
-header = tk.Frame(root, bg=BG)
+header = tk.Frame(advanced_page, bg=BG)
 header.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 6))
 header.columnconfigure(0, weight=1)
 tk.Label(header, text=TITLE, bg=BG, fg=DARK, font=(FONT, 20, "bold")).grid(row=0, column=0, sticky="w")
@@ -296,10 +405,11 @@ pi_pill = tk.Label(pills, font=BOLD, padx=12, pady=5)
 pi_pill.pack(side="left", padx=4)
 mqtt_pill = tk.Label(pills, font=BOLD, padx=12, pady=5)
 mqtt_pill.pack(side="left")
+make_button(header, "Tilbage", show_home, LIGHT, DARK).grid(row=0, column=2, rowspan=2, padx=(10, 0))
 
 # Four cards: one for each device
 cards = {}  # device name -> (value label, badge label)
-cards_frame = tk.Frame(root, bg=BG)
+cards_frame = tk.Frame(advanced_page, bg=BG)
 cards_frame.grid(row=1, column=0, sticky="ew", padx=11, pady=6)
 for column, name in enumerate(names):
     card = tk.Frame(cards_frame, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
@@ -322,34 +432,8 @@ bulb_button = make_button(bulb_buttons, "Tænd pære", toggle_bulb)
 bulb_button.pack(side="left")
 make_button(bulb_buttons, "Farve", pick_color, LIGHT, DARK).pack(side="left", padx=(6, 0))
 
-# Middle: data table on the left, event log on the right
-middle = tk.Frame(root, bg=BG)
-middle.grid(row=2, column=0, sticky="nsew", padx=11, pady=6)
-middle.rowconfigure(0, weight=1)
-panels = []
-for column, title in enumerate(["Seneste data", "Hændelseslog"]):
-    panel = tk.Frame(middle, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
-                     padx=12, pady=10)
-    panel.grid(row=0, column=column, sticky="nsew", padx=5)
-    middle.columnconfigure(column, weight=1, uniform="panels")
-    tk.Label(panel, text=title, bg=WHITE, fg=DARK, font=(FONT, 12, "bold")).pack(anchor="w", pady=(0, 8))
-    panels.append(panel)
-data_panel, event_panel = panels
-
-buttons = tk.Frame(data_panel, bg=WHITE)
-buttons.pack(side="bottom", fill="x", pady=(8, 0))
-make_button(buttons, "Opdater", refresh_table).pack(side="left")
-make_button(buttons, "Slet valgte", delete_selected, LIGHT, DARK).pack(side="left", padx=(6, 0))
-tk.Label(data_panel, text=f"{'Tid':<8}{'Enhed':<13}Værdi", bg=WHITE, fg=GREY,
-         font=("Consolas", 10, "bold"), anchor="w").pack(fill="x")
-table = tk.Listbox(data_panel, font=("Consolas", 10), bd=0, highlightthickness=0,
-                   selectmode="extended")
-table.pack(fill="both", expand=True)
-events_list = tk.Listbox(event_panel, font=(FONT, 10), bd=0, highlightthickness=0)
-events_list.pack(fill="both", expand=True)
-
 # Bottom: warning bar
-warning = tk.Label(root, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
+warning = tk.Label(advanced_page, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
 warning.grid(row=3, column=0, sticky="ew", padx=16, pady=(6, 14))
 
 # ---------- Start ----------
@@ -359,10 +443,13 @@ for name in names:
     rows = run_sql("SELECT value FROM data WHERE device = ? ORDER BY id DESC LIMIT 1", (names[name],))
     if rows:
         cards[name][0].config(text=rows[0][0])
+        if name == TEMP:
+            home_temp.config(text="Temp: " + rows[0][0])
 refresh_table()
 for row in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
     events_list.insert("end", row[0][11:] + "   " + row[1])
 update_status()
+show_home()  # start on the start page
 
 if __name__ == "__main__":
     root.protocol("WM_DELETE_WINDOW", close)
