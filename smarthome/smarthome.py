@@ -1,6 +1,6 @@
 """Smart Home - simple version.
 
-Shows the sensors, controls the Hue bulb, saves data in a database
+Shows the sensors, controls the Hue lamp, saves data in a database
 and writes events to a log file.
 
 Run:    python smarthome.py       (the Raspberry Pi must be on)
@@ -21,37 +21,57 @@ PORT = 1883
 
 # Names from the Zigbee2MQTT website (Devices page)
 TEMP = "temp_sensor"
-MOTION = "motion_sensor"
 BUTTON = "hue_switch"
-BULB = "hue_bulb"             # (keep the bulb last)
+MOTION = "motion_sensor"
+BULB = "hue_bulb"
 
 # Zigbee2MQTT name -> text shown in the window
 names = {TEMP: "Temperatur", BUTTON: "Knap", MOTION: "Bevægelse", BULB: "Lampe"}
 
-# The colors the button uses (hex codes, and "white" = the normal warm white)
+# The colors of the button (hex codes). "white" is the normal warm white.
 COLORS = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "white"]
 
 # Color temperatures for "many clicks" (153 = cold white ... 500 = warm white)
 TEMPERATURES = [500, 400, 300, 200, 153]
 
-BG, WHITE, BORDER = "#f2f4f8", "#ffffff", "#d0d5dd"
-DARK, GREY, BLUE, RED, LIGHT = "#1f2933", "#667085", "#3366cc", "#d64545", "#e4e7ec"
+# Colors and fonts of the window
+BG = "#f2f4f8"
+WHITE = "#ffffff"
+BORDER = "#d0d5dd"
+DARK = "#1f2933"
+GREY = "#667085"
+BLUE = "#3366cc"
+RED = "#d64545"
+LIGHT = "#e4e7ec"
 FONT = "Segoe UI"
 BOLD = (FONT, 10, "bold")
 
-connected = False   # contact with the MQTT broker on the Raspberry Pi
-pi_ok = True        # Zigbee2MQTT is running on the Pi
-table_ids = []      # database id of every line in the data table
+# Badge colors: (background, text)
+OK_COLORS = ("#d6f5df", "#1e7a3c")
+ERROR_COLORS = ("#fde0e0", "#b42323")
+WARNING_COLORS = ("#fff4cc", "#8a5a00")
+UNKNOWN_COLORS = (LIGHT, GREY)
+
+# What the program remembers
+connected = False          # contact with the MQTT broker on the Raspberry Pi
 motion_turned_on = False   # did the motion sensor turn the lamp on?
 party_on = False
 color_index = 0
-temp_index = 0
+temperature_index = 0
+table_ids = []             # database id of every line in the data table
+value_labels = {}          # device name -> the big text on its card
+badges = {}                # device name -> its Online/Offline badge
+home_tiles = {}            # device name -> its tile on the start page
 
 
 # ---------- Database and log file ----------
 
 def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def clock(timestamp):
+    return timestamp[11:]  # "2026-12-01 14:30:05" -> "14:30:05"
 
 
 def run_sql(sql, values=()):
@@ -73,19 +93,19 @@ def add_event(text):
     run_sql("INSERT INTO events (time, message) VALUES (?, ?)", (time, text))
     with open("smarthome.log", "a", encoding="utf-8") as log_file:
         log_file.write(time + "  " + text + "\n")
-    events_list.insert(0, time[11:] + "   " + text)
+    events_list.insert(0, clock(time) + "   " + text)
 
 
 def refresh_table():
     rows = run_sql("SELECT id, time, device, value FROM data ORDER BY id DESC LIMIT 50")
     table.delete(0, "end")
-    table_ids.clear()
-    for row in rows:  # row = (id, time, device, value)
-        table.insert("end", f"{row[1][11:16]:<8}{row[2]:<13}{row[3]}")
-        table_ids.append(row[0])
     home_table.delete(0, "end")
-    for row in rows[:8]:
-        home_table.insert("end", f"{row[1][11:16]:<8}{row[2]}: {row[3]}")
+    table_ids.clear()
+    for row_id, time, device, value in rows:
+        table.insert("end", clock(time).ljust(10) + device.ljust(13) + value)
+        table_ids.append(row_id)
+    for row_id, time, device, value in rows[:8]:  # the start page shows the 8 newest
+        home_table.insert("end", clock(time).ljust(10) + device + ": " + value)
 
 
 def delete_selected():
@@ -96,62 +116,111 @@ def delete_selected():
 
 # ---------- Update the window ----------
 
-def set_badge(label, text):
-    if "Ikke" in text or text == "Offline":
-        colors = ("#fde0e0", "#b42323")   # red
-    elif text == "Ukendt":
-        colors = (LIGHT, GREY)            # grey
-    else:
-        colors = ("#d6f5df", "#1e7a3c")   # green
+def color_label(label, text, colors):
     label.config(text=text, bg=colors[0], fg=colors[1])
 
 
 def update_status():
-    set_badge(mqtt_pill, "MQTT: Forbundet" if connected else "MQTT: Ikke forbundet")
-    set_badge(pi_pill, "Raspberry Pi: Forbundet" if connected and pi_ok else "Raspberry Pi: Ikke forbundet")
+    if connected:
+        color_label(pi_pill, "Raspberry Pi: Forbundet", OK_COLORS)
+        color_label(mqtt_pill, "MQTT: Forbundet", OK_COLORS)
+    else:
+        color_label(pi_pill, "Raspberry Pi: Ikke forbundet", ERROR_COLORS)
+        color_label(mqtt_pill, "MQTT: Ikke forbundet", ERROR_COLORS)
 
     problems = ""
     if not connected:
         problems = "Ingen forbindelse til Raspberry Pi. "
     for name in names:
-        if cards[name][1].cget("text") == "Offline":
-            problems += names[name] + " har mistet forbindelsen. "
-    if problems:
-        text, bg, fg = "⚠ Offline-advarsel: " + problems, "#fff4cc", "#8a5a00"
+        if badges[name].cget("text") == "Offline":
+            problems = problems + names[name] + " har mistet forbindelsen. "
+
+    if problems == "":
+        text = "⚠ Offline-advarsel: Ingen advarsler"
+        colors = OK_COLORS
     else:
-        text, bg, fg = "⚠ Offline-advarsel: Ingen advarsler", "#d6f5df", "#1e7a3c"
-    warning.config(text=text, bg=bg, fg=fg)
-    home_warning.config(text=text, bg=bg, fg=fg)
+        text = "⚠ Offline-advarsel: " + problems
+        colors = WARNING_COLORS
+    color_label(warning, text, colors)
+    color_label(home_warning, text, colors)
 
 
-def show_data(name, data):
-    text = None
-    if name == TEMP and "temperature" in data:
-        text = str(data["temperature"]) + " °C"
-    elif name == MOTION and "occupancy" in data:
-        text = "Ja" if data["occupancy"] else "Nej"
-        motion_changed(data["occupancy"])
-    elif name == BULB and "state" in data:
-        text = "Tændt" if data["state"] == "ON" else "Slukket"
-        bulb_button.config(text="Sluk lampe" if data["state"] == "ON" else "Tænd lampe")
-    elif name == BUTTON and data.get("action"):
-        cards[BUTTON][0].config(text=data["action"])
-        home_tiles[BUTTON].config(text="Knap: " + data["action"])
-        add_event("Knap: " + data["action"])
-        button_pressed(data["action"])
-
-    value_label, badge = cards[name]
-    if badge.cget("text") == "Ukendt":
-        set_badge(badge, "Online")  # we got a message, so the device is alive
-    if text is None or text == value_label.cget("text"):
+def show_value(name, text):
+    # Shows a new value on the card and on the start page, and saves it
+    if text == value_labels[name].cget("text"):
         return  # nothing new
-    value_label.config(text=text)
+    value_labels[name].config(text=text)
     home_tiles[name].config(text=names[name] + ": " + text)
     add_event(names[name] + ": " + text)
     if name != BULB:
         run_sql("INSERT INTO data (time, device, value) VALUES (?, ?, ?)", (now(), names[name], text))
         refresh_table()
-    update_status()
+
+
+# ---------- Handle messages from the devices ----------
+
+def handle_temperature(data):
+    if "temperature" in data:
+        show_value(TEMP, str(data["temperature"]) + " °C")
+
+
+def handle_motion(data):
+    if "occupancy" in data:
+        if data["occupancy"]:
+            show_value(MOTION, "Ja")
+        else:
+            show_value(MOTION, "Nej")
+        motion_changed(data["occupancy"])
+
+
+def handle_lamp(data):
+    if "state" in data:
+        if data["state"] == "ON":
+            show_value(BULB, "Tændt")
+            bulb_button.config(text="Sluk lampe")
+        else:
+            show_value(BULB, "Slukket")
+            bulb_button.config(text="Tænd lampe")
+
+
+def handle_button(data):
+    action = data.get("action")
+    if action:  # a click. (action is empty when nothing was clicked)
+        value_labels[BUTTON].config(text=action)
+        home_tiles[BUTTON].config(text="Knap: " + action)
+        add_event("Knap: " + action)
+        button_pressed(action)
+
+
+def handle_data(name, text):
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return  # not valid data, for example an empty message
+
+    if badges[name].cget("text") == "Ukendt":
+        color_label(badges[name], "Online", OK_COLORS)  # we got a message, so the device is alive
+
+    if name == TEMP:
+        handle_temperature(data)
+    elif name == MOTION:
+        handle_motion(data)
+    elif name == BULB:
+        handle_lamp(data)
+    elif name == BUTTON:
+        handle_button(data)
+
+
+def handle_availability(name, text):
+    if "offline" in text:
+        status = "Offline"
+        colors = ERROR_COLORS
+    else:
+        status = "Online"
+        colors = OK_COLORS
+    if badges[name].cget("text") != status:
+        add_event(names[name] + ": " + status)
+    color_label(badges[name], status, colors)
 
 
 # ---------- MQTT ----------
@@ -161,11 +230,10 @@ def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code != 0:
         return
     connected = True
-    client.subscribe("zigbee2mqtt/bridge/state")
     for name in names:
         client.subscribe("zigbee2mqtt/" + name)
         client.subscribe("zigbee2mqtt/" + name + "/availability")
-    client.publish("zigbee2mqtt/" + BULB + "/get", json.dumps({"state": ""}))  # ask for the bulb state
+    client.publish("zigbee2mqtt/" + BULB + "/get", json.dumps({"state": ""}))  # ask for the lamp state
     add_event("MQTT: Forbundet")
     update_status()
 
@@ -178,25 +246,15 @@ def on_disconnect(client, userdata, disconnect_flags, reason_code, properties):
 
 
 def on_message(client, userdata, msg):
-    global pi_ok
     text = msg.payload.decode()
-    parts = msg.topic.split("/")  # zigbee2mqtt / name / (availability)
-
-    if msg.topic == "zigbee2mqtt/bridge/state":
-        pi_ok = "online" in text
-        add_event("Zigbee2MQTT: " + ("Online" if pi_ok else "Offline"))
-        update_status()
-    elif parts[1] in names and len(parts) == 3:  # availability
-        new = "Online" if "online" in text else "Offline"
-        if cards[parts[1]][1].cget("text") != new:
-            add_event(names[parts[1]] + ": " + new)
-        set_badge(cards[parts[1]][1], new)
-        update_status()
-    elif parts[1] in names and len(parts) == 2:  # data from a device
-        try:
-            show_data(parts[1], json.loads(text))
-        except ValueError:
-            pass  # not valid data, ignore
+    parts = msg.topic.split("/")  # "zigbee2mqtt/temp_sensor/availability" -> 3 parts
+    name = parts[1]
+    if name in names:
+        if len(parts) == 3:
+            handle_availability(name, text)
+        else:
+            handle_data(name, text)
+    update_status()
 
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -205,7 +263,7 @@ client.on_disconnect = on_disconnect
 client.on_message = on_message
 
 
-# ---------- Buttons ----------
+# ---------- Control the lamp ----------
 
 def send_to_bulb(command):
     if not connected:
@@ -215,14 +273,24 @@ def send_to_bulb(command):
     add_event("Lampe: Kommando sendt")
 
 
-def motion_changed(motion):
-    global motion_turned_on
-    if motion and cards[BULB][0].cget("text") != "Tændt":  # motion, and the lamp is off
-        send_to_bulb({"state": "ON"})
-        motion_turned_on = True
-    elif not motion and motion_turned_on:                  # the motion is over
-        send_to_bulb({"state": "OFF"})
-        motion_turned_on = False
+def toggle_bulb():
+    send_to_bulb({"state": "TOGGLE"})  # TOGGLE = on if off, off if on
+
+
+def next_color():
+    global color_index
+    color_index = color_index + 1
+    if color_index >= len(COLORS):
+        color_index = 0  # start over
+    return COLORS[color_index]
+
+
+def next_temperature():
+    global temperature_index
+    temperature_index = temperature_index + 1
+    if temperature_index >= len(TEMPERATURES):
+        temperature_index = 0
+    return TEMPERATURES[temperature_index]
 
 
 def color_command(color):
@@ -231,36 +299,46 @@ def color_command(color):
     return {"state": "ON", "color": {"hex": color}}
 
 
+def pick_color():
+    rgb, hex_color = colorchooser.askcolor(title="Vælg farve")
+    if hex_color:  # empty if the user pressed Cancel
+        send_to_bulb({"state": "ON", "color": {"hex": hex_color}})
+
+
+def motion_changed(motion):
+    global motion_turned_on
+    if motion and value_labels[BULB].cget("text") != "Tændt":  # motion, and the lamp is off
+        send_to_bulb({"state": "ON"})
+        motion_turned_on = True
+    elif not motion and motion_turned_on:                      # the motion is over
+        send_to_bulb({"state": "OFF"})
+        motion_turned_on = False
+
+
 def button_pressed(action):
-    global party_on, color_index, temp_index
+    global party_on
     party_on = False  # every click stops party mode
     if action == "single":        # 1 click: turn on the lamp
         send_to_bulb({"state": "ON"})
-    elif action == "double":      # 2 clicks: next color (the last one is white)
-        color_index += 1
-        send_to_bulb(color_command(COLORS[color_index % len(COLORS)]))
+    elif action == "double":      # 2 clicks: next color
+        send_to_bulb(color_command(next_color()))
     elif action == "triple":      # 3 clicks: turn off the lamp
         send_to_bulb({"state": "OFF"})
     elif action == "quadruple":   # 4 clicks: party mode
         party_on = True
         party_step()
     elif action == "many":        # many clicks: next color temperature
-        temp_index += 1
-        send_to_bulb({"state": "ON", "color_temp": TEMPERATURES[temp_index % len(TEMPERATURES)]})
+        send_to_bulb({"state": "ON", "color_temp": next_temperature()})
 
 
 def party_step():
-    global color_index
     if party_on:
-        color_index += 1
-        command = color_command(COLORS[color_index % len(COLORS)])
+        command = color_command(next_color())
         client.publish("zigbee2mqtt/" + BULB + "/set", json.dumps(command))
         root.after(1000, party_step)  # again in 1 second
 
 
-def toggle_bulb():
-    send_to_bulb({"state": "TOGGLE"})  # TOGGLE = on if off, off if on
-
+# ---------- Switch between the pages ----------
 
 def show_page(page, size):
     root.geometry(size)
@@ -275,20 +353,9 @@ def show_advanced():
     show_page(advanced_page, "980x640")
 
 
-def pick_color():
-    rgb, hex_color = colorchooser.askcolor(title="Vælg farve")
-    if hex_color:  # empty if the user pressed Cancel
-        send_to_bulb({"state": "ON", "color": {"hex": hex_color}})
-
-
 def close():
     client.disconnect()
     root.destroy()
-
-
-def make_button(parent, text, command, bg=BLUE, fg="white"):
-    return tk.Button(parent, text=text, command=command, bg=bg, fg=fg, relief="flat",
-                     font=BOLD, padx=12, pady=5)
 
 
 # ---------- Build the window ----------
@@ -305,36 +372,51 @@ advanced_page = tk.Frame(root, bg=BG)
 home_page.grid(row=0, column=0, sticky="nsew")
 advanced_page.grid(row=0, column=0, sticky="nsew")
 
+
+def make_button(parent, text, command, bg=BLUE, fg="white"):
+    return tk.Button(parent, text=text, command=command, bg=bg, fg=fg, relief="flat",
+                     font=BOLD, padx=12, pady=5)
+
+
 # ===== Start page: Home =====
 
 home_warning = tk.Label(home_page, anchor="w", justify="left", wraplength=470, padx=14, pady=10,
                         font=BOLD)
 home_warning.pack(side="bottom", fill="x", padx=16, pady=(6, 14))
-make_button(home_page, "Avanceret", show_advanced, LIGHT, DARK).place(relx=1.0, x=-16, y=14, anchor="ne")
-tk.Label(home_page, text="Home", bg=BG, fg=DARK, font=(FONT, 26, "bold")).pack(pady=(46, 14))
 
-# Four tiles. The lamp tile is a button: click it to turn the lamp on or off.
+top = tk.Frame(home_page, bg=BG)
+top.pack(fill="x", padx=16, pady=(14, 0))
+make_button(top, "Avanceret", show_advanced, LIGHT, DARK).pack(side="right")
+tk.Label(home_page, text="Home", bg=BG, fg=DARK, font=(FONT, 26, "bold")).pack(pady=(10, 14))
+
 tiles = tk.Frame(home_page, bg=BG)
 tiles.pack()
-home_tiles = {}  # device name -> the tile
-for position, name in enumerate((TEMP, BUTTON, BULB, MOTION)):
-    if name == BULB:
-        tile = tk.Button(tiles, command=toggle_bulb, cursor="hand2", activebackground=LIGHT)
+
+
+def make_tile(row, column, name):
+    if name == BULB:  # the lamp tile is a button: click it to turn the lamp on or off
+        tile = tk.Button(tiles, command=toggle_bulb, cursor="hand2")
     else:
         tile = tk.Label(tiles)
-    tile.config(text=names[name] + ": --", bg=WHITE, fg=DARK, font=(FONT, 13, "bold"), width=17,
-                pady=22, relief="solid", bd=1)
-    tile.grid(row=position // 2, column=position % 2, padx=8, pady=8, sticky="nsew")
-    tiles.columnconfigure(position % 2, uniform="tiles")  # all tiles the same size
-    tiles.rowconfigure(position // 2, uniform="tiles")
+    tile.config(text=names[name] + ": --", bg=WHITE, fg=DARK, font=(FONT, 13, "bold"),
+                width=17, height=3, relief="solid", bd=1)
+    tile.grid(row=row, column=column, padx=8, pady=8, sticky="nsew")
+    tiles.columnconfigure(column, uniform="tiles")  # all tiles the same size
+    tiles.rowconfigure(row, uniform="tiles")
     home_tiles[name] = tile
+
+
+make_tile(0, 0, TEMP)
+make_tile(0, 1, BUTTON)
+make_tile(1, 0, BULB)
+make_tile(1, 1, MOTION)
 home_tiles[TEMP].config(fg=RED)
 tk.Label(home_page, text="Tryk på Lampe for at tænde eller slukke", bg=BG, fg=GREY).pack()
 
 data_box = tk.Frame(home_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
                     padx=12, pady=10)
 data_box.pack(fill="both", expand=True, padx=16, pady=(14, 0))
-tk.Label(data_box, text=f"{'Tid':<8}Data", bg=WHITE, fg=GREY, font=("Consolas", 10, "bold"),
+tk.Label(data_box, text="Tid".ljust(10) + "Data", bg=WHITE, fg=GREY, font=("Consolas", 10, "bold"),
          anchor="w").pack(fill="x")
 home_table = tk.Listbox(data_box, font=("Consolas", 10), bd=0, highlightthickness=0, height=6)
 home_table.pack(fill="both", expand=True)
@@ -357,25 +439,31 @@ make_button(header, "Tilbage", show_home, LIGHT, DARK).grid(row=0, column=3, pad
 
 tk.Label(advanced_page, text="Aktuel status", bg=BG, fg=DARK, font=(FONT, 12, "bold")).grid(
     row=1, column=0, sticky="w", padx=16)
-cards = {}  # device name -> (value label, badge label)
 cards_frame = tk.Frame(advanced_page, bg=BG)
 cards_frame.grid(row=2, column=0, sticky="ew", padx=11, pady=6)
-for column, name in enumerate(names):
+
+
+def make_card(column, name):
     card = tk.Frame(cards_frame, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
                     padx=14, pady=12)
     card.grid(row=0, column=column, sticky="nsew", padx=5)
-    cards_frame.columnconfigure(column, weight=1, uniform="cards")
+    cards_frame.columnconfigure(column, weight=1, uniform="cards")  # all cards the same width
     tk.Label(card, text=names[name], bg=WHITE, fg=GREY).pack(anchor="w")
-    value_label = tk.Label(card, text="--", bg=WHITE, fg=DARK, font=(FONT, 15, "bold"))
-    value_label.pack(anchor="w", pady=6)
-    badge = tk.Label(card, font=(FONT, 9, "bold"), padx=10, pady=2)
-    badge.pack(anchor="w")
-    set_badge(badge, "Ukendt")
-    cards[name] = (value_label, badge)
-cards[TEMP][0].config(fg=RED)
+    value_labels[name] = tk.Label(card, text="--", bg=WHITE, fg=DARK, font=(FONT, 15, "bold"))
+    value_labels[name].pack(anchor="w", pady=6)
+    badges[name] = tk.Label(card, font=(FONT, 9, "bold"), padx=10, pady=2)
+    badges[name].pack(anchor="w")
+    color_label(badges[name], "Ukendt", UNKNOWN_COLORS)
+    return card
 
-# The last card is the lamp card: add buttons to it
-bulb_buttons = tk.Frame(card, bg=WHITE)
+
+make_card(0, TEMP)
+make_card(1, BUTTON)
+make_card(2, MOTION)
+lamp_card = make_card(3, BULB)
+value_labels[TEMP].config(fg=RED)
+
+bulb_buttons = tk.Frame(lamp_card, bg=WHITE)
 bulb_buttons.pack(anchor="w", pady=(10, 0))
 bulb_button = make_button(bulb_buttons, "Tænd lampe", toggle_bulb)
 bulb_button.pack(side="left")
@@ -384,21 +472,25 @@ make_button(bulb_buttons, "Farve", pick_color, LIGHT, DARK).pack(side="left", pa
 middle = tk.Frame(advanced_page, bg=BG)
 middle.grid(row=3, column=0, sticky="nsew", padx=11, pady=6)
 middle.rowconfigure(0, weight=1)
-panels = []
-for column, title in enumerate(["Indsamlede data", "Seneste hændelser"]):
+
+
+def make_panel(column, title):
     panel = tk.Frame(middle, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
                      padx=12, pady=10)
     panel.grid(row=0, column=column, sticky="nsew", padx=5)
     middle.columnconfigure(column, weight=1, uniform="panels")
     tk.Label(panel, text=title, bg=WHITE, fg=DARK, font=(FONT, 12, "bold")).pack(anchor="w", pady=(0, 8))
-    panels.append(panel)
-data_panel, event_panel = panels
+    return panel
+
+
+data_panel = make_panel(0, "Indsamlede data")
+event_panel = make_panel(1, "Seneste hændelser")
 
 buttons = tk.Frame(data_panel, bg=WHITE)
 buttons.pack(side="bottom", fill="x", pady=(8, 0))
 make_button(buttons, "Opdater", refresh_table).pack(side="left")
 make_button(buttons, "Slet valgte", delete_selected, LIGHT, DARK).pack(side="left", padx=(6, 0))
-tk.Label(data_panel, text=f"{'Tid':<8}{'Sensor':<13}Værdi", bg=WHITE, fg=GREY,
+tk.Label(data_panel, text="Tid".ljust(10) + "Sensor".ljust(13) + "Værdi", bg=WHITE, fg=GREY,
          font=("Consolas", 10, "bold"), anchor="w").pack(fill="x")
 table = tk.Listbox(data_panel, font=("Consolas", 10), bd=0, highlightthickness=0,
                    selectmode="extended")
@@ -415,11 +507,12 @@ warning.grid(row=4, column=0, sticky="ew", padx=16, pady=(6, 14))
 for name in names:
     rows = run_sql("SELECT value FROM data WHERE device = ? ORDER BY id DESC LIMIT 1", (names[name],))
     if rows:
-        cards[name][0].config(text=rows[0][0])
-        home_tiles[name].config(text=names[name] + ": " + rows[0][0])
+        saved_value = rows[0][0]
+        value_labels[name].config(text=saved_value)
+        home_tiles[name].config(text=names[name] + ": " + saved_value)
 refresh_table()
-for row in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
-    events_list.insert("end", row[0][11:] + "   " + row[1])
+for time, message in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
+    events_list.insert("end", clock(time) + "   " + message)
 update_status()
 show_home()
 
