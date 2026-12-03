@@ -1,0 +1,242 @@
+2026-11-26 11:09:24,311  broker: Connected to the broker
+2026-11-26 11:09:24,315  temp_sensor: Device is online
+2026-11-26 11:09:24,319  hue_bulb: Device is online
+2026-11-26 11:09:24,324  hue_switch: Device is online
+2026-11-26 11:09:35,919  hue_bulb: Command sent: {"state": "OFF"}
+2026-11-26 11:09:37,505  hue_bulb: Command sent: {"state": "ON"}
+2026-11-26 11:09:38,982  hue_bulb: Command sent: {"state": "OFF"}
+2026-11-26 11:09:41,554  hue_bulb: Command sent: {"state": "ON"}
+2026-11-26 11:09:43,270  hue_bulb: Command sent: {"state": "ON", "color": {"hex": "#ff0000"}}
+2026-11-26 11:09:44,806  hue_bulb: Command sent: {"state": "ON", "color": {"hex": "#00cc44"}}
+2026-11-26 11:09:45,950  hue_bulb: Command sent: {"state": "ON", "color": {"hex": "#ffcc00"}}
+2026-11-26 11:09:47,054  hue_bulb: Command sent: {"state": "ON", "color": {"hex": "#9933cc"}}
+2026-11-26 11:09:48,730  hue_bulb: Command sent: {"state": "ON", "color": {"hex": "#ffffff"}}
+2026-11-26 11:21:15,524  MQTT: Forbundet til Raspberry Pi
+2026-11-26 11:21:15,529  Zigbee2MQTT: Online
+2026-11-26 11:21:15,533  Temperatur: Online
+2026-11-26 11:21:15,538  P�re: Online
+2026-11-26 11:21:15,544  P�re: T�ndt
+2026-11-26 11:21:23,090  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:23,287  P�re: Slukket
+2026-11-26 11:21:24,757  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:24,926  P�re: T�ndt
+2026-11-26 11:21:26,689  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:26,756  P�re: Slukket
+2026-11-26 11:21:27,631  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:27,787  P�re: T�ndt
+2026-11-26 11:21:28,394  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:28,632  P�re: Slukket
+2026-11-26 11:21:29,070  P�re: Kommando sendt {"state": "TOGGLE"}
+2026-11-26 11:21:29,295  P�re: T�ndt
+2026-11-26 11:34:35  MQTT: Forbundet
+2026-11-26 11:34:35  Zigbee2MQTT: Online
+2026-11-26 11:34:35  Temperatur: Online
+2026-11-26 11:34:35  Bevægelse: Online
+2026-11-26 11:34:35  Pære: Online
+2026-11-26 11:34:35  Pære: Tændt
+2026-11-26 11:34:39  Bevægelse: Bevægelse
+2026-11-26 11:34:46  Pære: Kommando sendt
+2026-11-26 11:34:46  Pære: Slukket
+2026-11-26 11:35:09  Pære: Kommando sendt
+2026-11-26 11:35:09  Pære: Tændt
+2026-11-26 11:36:07  Temperatur: 22.85 °C
+2026-11-26 11:36:11  Temperatur: 23.07 °C
+2026-11-26 11:36:17  Temperatur: 23.56 °C
+2026-11-26 11:36:23  Temperatur: 24.17 °C
+2026-11-26 11:36:26  Temperatur: 24.45 °C
+2026-11-26 11:36:33  Temperatur: 24.79 °C
+2026-11-26 11:36:34  Bevægelse: Ingen bevægelse
+2026-11-26 11:36:43  Pære: Kommando sendt
+2026-11-26 11:36:43  Pære: Slukket
+2026-11-26 11:36:45  Temperatur: 25.41 °C
+2026-11-26 11:36:45  Bevægelse: Bevægelse
+2026-11-26 11:37:18  Temperatur: 25.93 °C
+2026-11-26 11:38:39  Temperatur: 25.75 °C
+2026-11-26 11:40:15  Temperatur: 25.42 °C
+2026-11-26 11:40:29  Bevægelse: Ingen bevægelse
+2026-11-26 11:41:57  Bevægelse: Bevægelse
+2026-11-26 11:42:50  MQTT: Mistede forbindelsen
+2026-11-26 11:43:39  MQTT: Forbundet
+2026-11-26 11:43:40  Zigbee2MQTT: Online
+2026-11-26 11:43:40  Temperatur: Online
+2026-11-26 11:43:40  Bevægelse: Online
+2026-11-26 11:43:40  Pære: Online
+2026-11-26 11:43:40  Pære: Slukket
+2026-11-26 11:43:52  Pære: Kommando sendt
+2026-11-26 11:43:52  Pære: Tændt
+2026-11-26 11:45:17  Temperatur: 24.91 °C
+2026-11-26 11:45:27  Bevægelse: Ingen bevægelse
+2026-11-26 11:45:44  MQTT: Mistede forbindelsen
+2026-11-26 11:51:12  MQTT: Forbundet
+2026-11-26 11:51:12  Zigbee2MQTT: Online
+2026-11-26 11:51:12  Temperatur: Online
+2026-11-26 11:51:12  Bevægelse: Online
+2026-11-26 11:51:12  Pære: Online
+2026-11-26 11:51:12  Pære: Tændt
+2026-11-26 11:52:59  MQTT: Mistede forbindelsen
+2026-11-26 11:53:09  MQTT: Forbundet
+2026-11-26 11:53:09  Zigbee2MQTT: Online
+2026-11-26 11:53:09  Temperatur: Online
+2026-11-26 11:53:09  Bevægelse: Online
+2026-11-26 11:53:09  Knap: Online
+2026-11-26 11:53:09  Pære: Online
+2026-11-26 11:53:09  Pære: Tændt
+2026-11-26 11:53:13  Knap: single
+2026-11-26 11:53:13  Pære: Kommando sendt
+2026-11-26 11:53:16  Pære: Kommando sendt
+2026-11-26 11:53:16  Pære: Slukket
+2026-11-26 11:53:19  Knap: single
+2026-11-26 11:53:19  Pære: Kommando sendt
+2026-11-26 11:53:19  Pære: Tændt
+2026-11-26 11:53:21  Knap: single
+2026-11-26 11:53:21  Pære: Kommando sendt
+2026-11-26 11:53:23  Knap: double
+2026-11-26 11:53:23  Pære: Kommando sendt
+2026-11-26 11:53:25  Knap: double
+2026-11-26 11:53:26  Pære: Kommando sendt
+2026-11-26 11:53:27  Knap: double
+2026-11-26 11:53:27  Pære: Kommando sendt
+2026-11-26 11:53:28  Knap: double
+2026-11-26 11:53:28  Pære: Kommando sendt
+2026-11-26 11:53:29  Knap: double
+2026-11-26 11:53:29  Pære: Kommando sendt
+2026-11-26 11:53:30  Knap: double
+2026-11-26 11:53:30  Pære: Kommando sendt
+2026-11-26 11:53:31  Knap: double
+2026-11-26 11:53:31  Pære: Kommando sendt
+2026-11-26 11:53:32  Knap: double
+2026-11-26 11:53:32  Pære: Kommando sendt
+2026-11-26 11:53:33  Knap: double
+2026-11-26 11:53:33  Pære: Kommando sendt
+2026-11-26 11:53:34  Knap: double
+2026-11-26 11:53:34  Pære: Kommando sendt
+2026-11-26 11:53:35  Knap: triple
+2026-11-26 11:53:35  Pære: Kommando sendt
+2026-11-26 11:53:35  Pære: Slukket
+2026-11-26 11:53:38  Knap: double
+2026-11-26 11:53:38  Pære: Kommando sendt
+2026-11-26 11:53:38  Pære: Tændt
+2026-11-26 11:53:43  Knap: quadruple
+2026-11-26 11:53:51  Knap: single
+2026-11-26 11:53:51  Pære: Kommando sendt
+2026-11-26 11:53:53  Knap: single
+2026-11-26 11:53:53  Pære: Kommando sendt
+2026-11-26 11:53:55  Knap: double
+2026-11-26 11:53:55  Pære: Kommando sendt
+2026-11-26 11:53:57  Knap: double
+2026-11-26 11:53:57  Pære: Kommando sendt
+2026-11-26 11:53:58  Knap: double
+2026-11-26 11:53:58  Pære: Kommando sendt
+2026-11-26 11:53:59  Knap: double
+2026-11-26 11:53:59  Pære: Kommando sendt
+2026-11-26 11:54:00  Knap: double
+2026-11-26 11:54:00  Pære: Kommando sendt
+2026-11-26 11:54:01  Knap: double
+2026-11-26 11:54:01  Pære: Kommando sendt
+2026-11-26 11:54:02  Knap: double
+2026-11-26 11:54:02  Pære: Kommando sendt
+2026-11-26 11:54:04  Knap: single
+2026-11-26 11:54:04  Pære: Kommando sendt
+2026-11-26 11:54:05  Knap: triple
+2026-11-26 11:54:05  Pære: Kommando sendt
+2026-11-26 11:54:05  Pære: Slukket
+2026-11-26 11:54:07  Knap: single
+2026-11-26 11:54:07  Pære: Kommando sendt
+2026-11-26 11:54:07  Pære: Tændt
+2026-11-26 11:54:10  Knap: double
+2026-11-26 11:54:10  Pære: Kommando sendt
+2026-11-26 11:54:11  Knap: triple
+2026-11-26 11:54:12  Pære: Kommando sendt
+2026-11-26 11:54:12  Pære: Slukket
+2026-11-26 11:54:13  Knap: double
+2026-11-26 11:54:13  Pære: Kommando sendt
+2026-11-26 11:54:13  Pære: Tændt
+2026-11-26 11:54:22  MQTT: Mistede forbindelsen
+2026-11-26 11:57:33  MQTT: Forbundet
+2026-11-26 11:57:33  Zigbee2MQTT: Online
+2026-11-26 11:57:33  Temperatur: Online
+2026-11-26 11:57:33  Bevægelse: Online
+2026-11-26 11:57:33  Knap: Online
+2026-11-26 11:57:33  Pære: Online
+2026-11-26 11:57:33  Pære: Tændt
+2026-11-26 11:57:37  Knap: single
+2026-11-26 11:57:37  Pære: Kommando sendt
+2026-11-26 11:57:38  Knap: double
+2026-11-26 11:57:38  Pære: Kommando sendt
+2026-11-26 11:57:39  Knap: double
+2026-11-26 11:57:39  Pære: Kommando sendt
+2026-11-26 11:57:40  Knap: double
+2026-11-26 11:57:41  Pære: Kommando sendt
+2026-11-26 11:57:42  Knap: double
+2026-11-26 11:57:42  Pære: Kommando sendt
+2026-11-26 11:57:43  Knap: double
+2026-11-26 11:57:43  Pære: Kommando sendt
+2026-11-26 11:57:44  Knap: double
+2026-11-26 11:57:44  Pære: Kommando sendt
+2026-11-26 11:57:47  Knap: quadruple
+2026-11-26 11:57:50  Knap: triple
+2026-11-26 11:57:50  Pære: Kommando sendt
+2026-11-26 11:57:50  Pære: Slukket
+2026-11-26 11:57:51  Knap: single
+2026-11-26 11:57:52  Pære: Kommando sendt
+2026-11-26 11:57:52  Pære: Tændt
+2026-11-26 11:57:54  Knap: double
+2026-11-26 11:57:54  Pære: Kommando sendt
+2026-11-26 11:57:55  Knap: double
+2026-11-26 11:57:55  Pære: Kommando sendt
+2026-11-26 11:57:56  Knap: double
+2026-11-26 11:57:56  Pære: Kommando sendt
+2026-11-26 11:57:57  Knap: double
+2026-11-26 11:57:57  Pære: Kommando sendt
+2026-11-26 11:57:58  Knap: single
+2026-11-26 11:57:58  Pære: Kommando sendt
+2026-11-26 11:58:01  Knap: many
+2026-11-26 11:58:01  Pære: Kommando sendt
+2026-11-26 11:58:09  Knap: quadruple
+2026-11-26 11:58:12  Knap: double
+2026-11-26 11:58:12  Pære: Kommando sendt
+2026-11-26 11:58:14  Knap: double
+2026-11-26 11:58:14  Pære: Kommando sendt
+2026-11-26 11:58:15  Knap: double
+2026-11-26 11:58:15  Pære: Kommando sendt
+2026-11-26 11:58:16  Knap: double
+2026-11-26 11:58:16  Pære: Kommando sendt
+2026-11-26 11:58:19  Knap: many
+2026-11-26 11:58:19  Pære: Kommando sendt
+2026-11-26 11:58:22  Knap: many
+2026-11-26 11:58:22  Pære: Kommando sendt
+2026-11-26 11:58:24  Knap: many
+2026-11-26 11:58:24  Pære: Kommando sendt
+2026-11-26 11:58:26  Knap: many
+2026-11-26 11:58:26  Pære: Kommando sendt
+2026-11-26 11:58:29  Knap: many
+2026-11-26 11:58:29  Pære: Kommando sendt
+2026-11-26 11:58:30  Knap: quadruple
+2026-11-26 11:58:34  Knap: double
+2026-11-26 11:58:34  Pære: Kommando sendt
+2026-11-26 11:58:35  Knap: triple
+2026-11-26 11:58:36  Pære: Kommando sendt
+2026-11-26 11:58:36  Pære: Slukket
+2026-11-26 11:58:38  Knap: single
+2026-11-26 11:58:38  Pære: Kommando sendt
+2026-11-26 11:58:38  Pære: Tændt
+2026-11-26 11:58:40  Knap: double
+2026-11-26 11:58:40  Pære: Kommando sendt
+2026-11-26 11:58:42  Knap: double
+2026-11-26 11:58:42  Pære: Kommando sendt
+2026-11-26 11:58:45  Knap: double
+2026-11-26 11:58:46  Pære: Kommando sendt
+2026-11-26 11:58:47  Knap: double
+2026-11-26 11:58:47  Pære: Kommando sendt
+2026-11-26 11:58:48  Knap: double
+2026-11-26 11:58:48  Pære: Kommando sendt
+2026-11-26 11:58:49  Knap: double
+2026-11-26 11:58:49  Pære: Kommando sendt
+2026-11-26 11:58:51  Knap: double
+2026-11-26 11:58:51  Pære: Kommando sendt
+2026-11-26 11:58:52  Knap: double
+2026-11-26 11:58:52  Pære: Kommando sendt
+2026-11-26 11:58:53  Knap: double
+2026-11-26 11:58:53  Pære: Kommando sendt
+2026-11-26 11:59:05  Bevægelse: Bevægelse
+2026-11-26 11:59:08  MQTT: Mistede forbindelsen
