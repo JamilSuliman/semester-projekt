@@ -4,7 +4,7 @@ Shows the sensors, controls the Hue lamp, saves data in a database
 and writes events to a log file.
 
 Run:    python smarthome.py       (the Raspberry Pi must be on)
-Needs:  pip install paho-mqtt
+Needs:  pip install paho-mqtt matplotlib
 """
 
 import json
@@ -14,6 +14,8 @@ from datetime import datetime
 from tkinter import colorchooser, messagebox
 
 import paho.mqtt.client as mqtt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # puts a graph inside tkinter
+from matplotlib.figure import Figure
 
 # ---------- Settings: change these ----------
 BROKER_IP = "192.168.0.159"   # IP address of the Raspberry Pi
@@ -33,6 +35,13 @@ COLORS = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "whi
 
 # Color temperatures for "many clicks" (153 = cold white ... 500 = warm white)
 TEMPERATURES = [500, 400, 300, 200, 153]
+
+# Room temperature levels: below WARM is good (green), from HOT it is too warm (red)
+WARM = 23
+HOT = 26
+GOOD_COLOR = "#2e9e5b"     # green
+MEDIUM_COLOR = "#d69e00"   # yellow
+HIGH_COLOR = "#d64545"     # red
 
 # Colors and fonts of the window
 BG = "#f2f4f8"
@@ -106,12 +115,55 @@ def refresh_table():
         table_ids.append(row_id)
     for row_id, time, device, value in rows[:8]:  # the start page shows the 8 newest
         home_table.insert("end", clock(time).ljust(10) + device + ": " + value)
+    root.after_idle(draw_chart)  # matplotlib must draw in tkinter's own thread, not the MQTT thread
 
 
 def delete_selected():
     for index in table.curselection():
         run_sql("DELETE FROM data WHERE id = ?", (table_ids[index],))
     refresh_table()
+
+
+# ---------- Temperature colors and chart ----------
+
+def level_color(degrees):
+    if degrees >= HOT:
+        return HIGH_COLOR
+    elif degrees >= WARM:
+        return MEDIUM_COLOR
+    else:
+        return GOOD_COLOR
+
+
+def color_temperature(degrees):
+    value_labels[TEMP].config(fg=level_color(degrees))
+    home_tiles[TEMP].config(fg=level_color(degrees))
+
+
+def draw_chart():
+    # Line graph of the 12 newest temperature readings
+    rows = run_sql("SELECT time, value FROM data WHERE device = ? ORDER BY id DESC LIMIT 12", (names[TEMP],))
+    rows.reverse()  # oldest to the left
+
+    times = []
+    degrees = []
+    point_colors = []
+    for time, value in rows:
+        number = float(value.split()[0])  # "22.5 °C" -> 22.5
+        times.append(clock(time))
+        degrees.append(number)
+        point_colors.append(level_color(number))
+
+    axes.clear()
+    positions = range(len(degrees))  # 0, 1, 2 ... (two readings can have the same time)
+    axes.plot(positions, degrees, color=GREY)
+    axes.scatter(positions, degrees, color=point_colors, s=80, zorder=3)  # colored dots on top
+    axes.axhline(WARM, color=MEDIUM_COLOR, linestyle="--")
+    axes.axhline(HOT, color=HIGH_COLOR, linestyle="--")
+    axes.set_xticks(positions, times, rotation=30)
+    axes.set_ylabel("Temperatur (°C)")
+    axes.grid(alpha=0.3)
+    graph.draw_idle()  # redraw when tkinter is ready
 
 
 # ---------- Update the window ----------
@@ -162,6 +214,7 @@ def show_value(name, text):
 def handle_temperature(data):
     if "temperature" in data:
         show_value(TEMP, str(data["temperature"]) + " °C")
+        color_temperature(data["temperature"])
 
 
 def handle_motion(data):
@@ -353,6 +406,10 @@ def show_advanced():
     show_page(advanced_page, "980x640")
 
 
+def show_chart():
+    show_page(chart_page, "980x520")
+
+
 def close():
     client.disconnect()
     root.destroy()
@@ -366,11 +423,13 @@ root.configure(bg=BG)
 root.columnconfigure(0, weight=1)
 root.rowconfigure(0, weight=1)
 
-# Two pages on top of each other. show_page brings one of them to the front.
+# Three pages on top of each other. show_page brings one of them to the front.
 home_page = tk.Frame(root, bg=BG)
 advanced_page = tk.Frame(root, bg=BG)
+chart_page = tk.Frame(root, bg=BG)
 home_page.grid(row=0, column=0, sticky="nsew")
 advanced_page.grid(row=0, column=0, sticky="nsew")
+chart_page.grid(row=0, column=0, sticky="nsew")
 
 
 def make_button(parent, text, command, bg=BLUE, fg="white"):
@@ -410,7 +469,6 @@ make_tile(0, 0, TEMP)
 make_tile(0, 1, BUTTON)
 make_tile(1, 0, BULB)
 make_tile(1, 1, MOTION)
-home_tiles[TEMP].config(fg=RED)
 tk.Label(home_page, text="Tryk på Lampe for at tænde eller slukke", bg=BG, fg=GREY).pack()
 
 data_box = tk.Frame(home_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
@@ -457,11 +515,12 @@ def make_card(column, name):
     return card
 
 
-make_card(0, TEMP)
+temp_card = make_card(0, TEMP)
+chart_button = make_button(temp_card, "Vis diagram", show_chart)
+chart_button.pack(anchor="w", pady=(10, 0))
 make_card(1, BUTTON)
 make_card(2, MOTION)
 lamp_card = make_card(3, BULB)
-value_labels[TEMP].config(fg=RED)
 
 bulb_buttons = tk.Frame(lamp_card, bg=WHITE)
 bulb_buttons.pack(anchor="w", pady=(10, 0))
@@ -501,6 +560,29 @@ events_list.pack(fill="both", expand=True)
 warning = tk.Label(advanced_page, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
 warning.grid(row=4, column=0, sticky="ew", padx=16, pady=(6, 14))
 
+# ===== Chart page: temperature =====
+
+chart_top = tk.Frame(chart_page, bg=BG)
+chart_top.pack(fill="x", padx=16, pady=(14, 6))
+tk.Label(chart_top, text="Temperatur (seneste 12 målinger)", bg=BG, fg=DARK,
+         font=(FONT, 15, "bold")).pack(side="left")
+make_button(chart_top, "Tilbage", show_advanced, LIGHT, DARK).pack(side="right")
+
+chart_box = tk.Frame(chart_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
+                     padx=12, pady=8)
+chart_box.pack(fill="x", padx=16)
+legend = tk.Frame(chart_box, bg=WHITE)
+legend.pack(fill="x")
+tk.Label(legend, text=f"■ God (under {WARM} °C)", bg=WHITE, fg=GOOD_COLOR, font=BOLD).pack(side="left")
+tk.Label(legend, text=f"■ Middel ({WARM}-{HOT} °C)", bg=WHITE, fg=MEDIUM_COLOR,
+         font=BOLD).pack(side="left", padx=12)
+tk.Label(legend, text=f"■ Høj (fra {HOT} °C)", bg=WHITE, fg=HIGH_COLOR, font=BOLD).pack(side="left")
+figure = Figure(figsize=(9.2, 3.8), dpi=100)
+figure.subplots_adjust(left=0.07, right=0.98, bottom=0.18, top=0.97)  # room for the labels
+axes = figure.add_subplot()
+graph = FigureCanvasTkAgg(figure, master=chart_box)
+graph.get_tk_widget().pack(fill="x")
+
 # ---------- Start ----------
 
 # Show the newest saved values, so the cards are not empty when the program starts
@@ -510,6 +592,8 @@ for name in names:
         saved_value = rows[0][0]
         value_labels[name].config(text=saved_value)
         home_tiles[name].config(text=names[name] + ": " + saved_value)
+        if name == TEMP:
+            color_temperature(float(saved_value.split()[0]))
 refresh_table()
 for time, message in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
     events_list.insert("end", clock(time) + "   " + message)
