@@ -4,7 +4,7 @@ Shows the sensors, controls the Hue lamp, saves data in a database
 and writes events to a log file.
 
 Run:    python smarthome.py       (the Raspberry Pi must be on)
-Needs:  pip install paho-mqtt
+Needs:  pip install paho-mqtt matplotlib
 """
 
 import json
@@ -14,12 +14,9 @@ from datetime import datetime
 from tkinter import colorchooser
 
 import paho.mqtt.client as mqtt
-<<<<<<< HEAD
-=======
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # puts a graph inside tkinter
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 # ---------- Settings: change these ----------
 BROKER_IP = "192.168.0.159"   # IP address of the Raspberry Pi
@@ -107,12 +104,7 @@ def refresh_table():
     for row_id, time, device, value in rows:
         table.insert("end", clock(time).ljust(10) + device.ljust(13) + value)
         table_ids.append(row_id)
-<<<<<<< HEAD
-    for row_id, time, device, value in rows[:8]:  # the start page shows the 8 newest
-        home_table.insert("end", clock(time).ljust(10) + device + ": " + value)
-=======
     root.after_idle(draw_chart)  # matplotlib must draw in tkinter's own thread, not the MQTT thread
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def delete_selected():
@@ -121,8 +113,6 @@ def delete_selected():
     refresh_table()
 
 
-<<<<<<< HEAD
-=======
 # ---------- Temperature colors and chart ----------
 
 def level_color(degrees):
@@ -166,7 +156,6 @@ def draw_chart():
     graph.draw_idle()  # redraw when tkinter is ready
 
 
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 # ---------- Update the window ----------
 
 def color_label(label, text, colors):
@@ -188,13 +177,9 @@ def show_value(name, text):
 
 def handle_temperature(data):
     if "temperature" in data:
-<<<<<<< HEAD
-        show_value(TEMP, str(data["temperature"]) + " °C")
-=======
         degrees = round(data["temperature"])  # whole degrees only
         show_value(TEMP, str(degrees) + " °C")
         color_temperature(degrees)
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def handle_motion(data):
@@ -344,8 +329,6 @@ def show_advanced():
     show_page(advanced_page, "980x600")
 
 
-<<<<<<< HEAD
-=======
 def show_chart():
     show_page(chart_page, "980x520")
 
@@ -382,7 +365,6 @@ def show_all():
     search_log()
 
 
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 def close():
     client.disconnect()
     root.destroy()
@@ -396,13 +378,6 @@ root.configure(bg=BG)
 root.columnconfigure(0, weight=1)
 root.rowconfigure(0, weight=1)
 
-<<<<<<< HEAD
-# Two pages on top of each other. show_page brings one of them to the front.
-home_page = tk.Frame(root, bg=BG)
-advanced_page = tk.Frame(root, bg=BG)
-home_page.grid(row=0, column=0, sticky="nsew")
-advanced_page.grid(row=0, column=0, sticky="nsew")
-=======
 # Three pages on top of each other. show_page brings one of them to the front.
 advanced_page = tk.Frame(root, bg=BG)
 chart_page = tk.Frame(root, bg=BG)
@@ -410,7 +385,6 @@ log_page = tk.Frame(root, bg=BG)
 advanced_page.grid(row=0, column=0, sticky="nsew")
 chart_page.grid(row=0, column=0, sticky="nsew")
 log_page.grid(row=0, column=0, sticky="nsew")
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def make_button(parent, text, command, bg=BLUE, fg="white"):
@@ -418,52 +392,6 @@ def make_button(parent, text, command, bg=BLUE, fg="white"):
                      font=BOLD, padx=12, pady=5)
 
 
-<<<<<<< HEAD
-# ===== Start page: Home =====
-
-home_warning = tk.Label(home_page, anchor="w", justify="left", wraplength=470, padx=14, pady=10,
-                        font=BOLD)
-home_warning.pack(side="bottom", fill="x", padx=16, pady=(6, 14))
-
-top = tk.Frame(home_page, bg=BG)
-top.pack(fill="x", padx=16, pady=(14, 0))
-make_button(top, "Avanceret", show_advanced, LIGHT, DARK).pack(side="right")
-tk.Label(home_page, text="Home", bg=BG, fg=DARK, font=(FONT, 26, "bold")).pack(pady=(10, 14))
-
-tiles = tk.Frame(home_page, bg=BG)
-tiles.pack()
-
-
-def make_tile(row, column, name):
-    if name == BULB:  # the lamp tile is a button: click it to turn the lamp on or off
-        tile = tk.Button(tiles, command=toggle_bulb, cursor="hand2")
-    else:
-        tile = tk.Label(tiles)
-    tile.config(text=names[name] + ": --", bg=WHITE, fg=DARK, font=(FONT, 13, "bold"),
-                width=17, height=3, relief="solid", bd=1)
-    tile.grid(row=row, column=column, padx=8, pady=8, sticky="nsew")
-    tiles.columnconfigure(column, uniform="tiles")  # all tiles the same size
-    tiles.rowconfigure(row, uniform="tiles")
-    home_tiles[name] = tile
-
-
-make_tile(0, 0, TEMP)
-make_tile(0, 1, BUTTON)
-make_tile(1, 0, BULB)
-make_tile(1, 1, MOTION)
-home_tiles[TEMP].config(fg=RED)
-tk.Label(home_page, text="Tryk på Lampe for at tænde eller slukke", bg=BG, fg=GREY).pack()
-
-data_box = tk.Frame(home_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
-                    padx=12, pady=10)
-data_box.pack(fill="both", expand=True, padx=16, pady=(14, 0))
-tk.Label(data_box, text="Tid".ljust(10) + "Data", bg=WHITE, fg=GREY, font=("Consolas", 10, "bold"),
-         anchor="w").pack(fill="x")
-home_table = tk.Listbox(data_box, font=("Consolas", 10), bd=0, highlightthickness=0, height=6)
-home_table.pack(fill="both", expand=True)
-
-=======
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 # ===== Advanced page: System oversigt =====
 
 advanced_page.columnconfigure(0, weight=1)
@@ -493,11 +421,12 @@ def make_card(column, name):
     return card
 
 
-make_card(0, TEMP)
+temp_card = make_card(0, TEMP)
+chart_button = make_button(temp_card, "Vis diagram", show_chart)
+chart_button.pack(anchor="w", pady=(10, 0))
 make_card(1, BUTTON)
 make_card(2, MOTION)
 lamp_card = make_card(3, BULB)
-value_labels[TEMP].config(fg=RED)
 
 bulb_buttons = tk.Frame(lamp_card, bg=WHITE)
 bulb_buttons.pack(anchor="w", pady=(10, 0))
@@ -534,10 +463,6 @@ table.pack(fill="both", expand=True)
 events_list = tk.Listbox(event_panel, font=(FONT, 10), bd=0, highlightthickness=0)
 events_list.pack(fill="both", expand=True)
 
-<<<<<<< HEAD
-warning = tk.Label(advanced_page, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
-warning.grid(row=4, column=0, sticky="ew", padx=16, pady=(6, 14))
-=======
 # ===== Chart page: temperature =====
 
 chart_top = tk.Frame(chart_page, bg=BG)
@@ -593,7 +518,6 @@ log_list = tk.Listbox(log_box, font=("Consolas", 10), bd=0, highlightthickness=0
                       yscrollcommand=scrollbar.set)
 log_list.pack(side="left", fill="both", expand=True)
 scrollbar.config(command=log_list.yview)
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 # ---------- Start ----------
 
@@ -603,14 +527,10 @@ for name in names:
     if rows:
         saved_value = rows[0][0]
         value_labels[name].config(text=saved_value)
-<<<<<<< HEAD
-        home_tiles[name].config(text=names[name] + ": " + saved_value)
-=======
         if name == TEMP:
             degrees = round(float(saved_value.split()[0]))  # older readings may have decimals
             value_labels[name].config(text=str(degrees) + " °C")
             color_temperature(degrees)
->>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 refresh_table()
 for time, message in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
     events_list.insert("end", clock(time) + "   " + message)
