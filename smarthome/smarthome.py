@@ -11,9 +11,15 @@ import json
 import sqlite3
 import tkinter as tk
 from datetime import datetime
-from tkinter import colorchooser, messagebox
+from tkinter import colorchooser
 
 import paho.mqtt.client as mqtt
+<<<<<<< HEAD
+=======
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg  # puts a graph inside tkinter
+from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 # ---------- Settings: change these ----------
 BROKER_IP = "192.168.0.159"   # IP address of the Raspberry Pi
@@ -41,27 +47,25 @@ BORDER = "#d0d5dd"
 DARK = "#1f2933"
 GREY = "#667085"
 BLUE = "#3366cc"
-RED = "#d64545"
 LIGHT = "#e4e7ec"
 FONT = "Segoe UI"
 BOLD = (FONT, 10, "bold")
 
-# Badge colors: (background, text)
-OK_COLORS = ("#d6f5df", "#1e7a3c")
-ERROR_COLORS = ("#fde0e0", "#b42323")
-WARNING_COLORS = ("#fff4cc", "#8a5a00")
-UNKNOWN_COLORS = (LIGHT, GREY)
+# Room temperature levels: below WARM is good, from HOT it is too warm.
+# Each color is (background, text). Yellow needs dark text to be readable.
+WARM = 23
+HOT = 26
+GOOD_COLORS = ("#2e9e5b", WHITE)    # green
+MEDIUM_COLORS = ("#ffd43b", DARK)   # yellow
+HIGH_COLORS = ("#d64545", WHITE)    # red
 
 # What the program remembers
-connected = False          # contact with the MQTT broker on the Raspberry Pi
 motion_turned_on = False   # did the motion sensor turn the lamp on?
 party_on = False
 color_index = 0
 temperature_index = 0
 table_ids = []             # database id of every line in the data table
 value_labels = {}          # device name -> the big text on its card
-badges = {}                # device name -> its Online/Offline badge
-home_tiles = {}            # device name -> its tile on the start page
 
 
 # ---------- Database and log file ----------
@@ -99,13 +103,16 @@ def add_event(text):
 def refresh_table():
     rows = run_sql("SELECT id, time, device, value FROM data ORDER BY id DESC LIMIT 50")
     table.delete(0, "end")
-    home_table.delete(0, "end")
     table_ids.clear()
     for row_id, time, device, value in rows:
         table.insert("end", clock(time).ljust(10) + device.ljust(13) + value)
         table_ids.append(row_id)
+<<<<<<< HEAD
     for row_id, time, device, value in rows[:8]:  # the start page shows the 8 newest
         home_table.insert("end", clock(time).ljust(10) + device + ": " + value)
+=======
+    root.after_idle(draw_chart)  # matplotlib must draw in tkinter's own thread, not the MQTT thread
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def delete_selected():
@@ -114,43 +121,63 @@ def delete_selected():
     refresh_table()
 
 
+<<<<<<< HEAD
+=======
+# ---------- Temperature colors and chart ----------
+
+def level_color(degrees):
+    if degrees >= HOT:
+        return HIGH_COLORS
+    elif degrees >= WARM:
+        return MEDIUM_COLORS
+    else:
+        return GOOD_COLORS
+
+
+def color_temperature(degrees):
+    background, text_color = level_color(degrees)
+    value_labels[TEMP].config(bg=background, fg=text_color)
+
+
+def draw_chart():
+    # Line graph of the 12 newest temperature readings
+    rows = run_sql("SELECT time, value FROM data WHERE device = ? ORDER BY id DESC LIMIT 12", (names[TEMP],))
+    rows.reverse()  # oldest to the left
+
+    times = []
+    degrees = []
+    point_colors = []
+    for time, value in rows:
+        number = round(float(value.split()[0]))  # "22 °C" -> 22
+        times.append(clock(time))
+        degrees.append(number)
+        point_colors.append(level_color(number)[0])
+
+    axes.clear()
+    positions = range(len(degrees))  # 0, 1, 2 ... (two readings can have the same time)
+    axes.plot(positions, degrees, color=GREY)
+    axes.scatter(positions, degrees, color=point_colors, edgecolors=DARK, s=90, zorder=3)  # dots on top
+    axes.axhline(WARM, color="#e0a800", linestyle="--", linewidth=2)
+    axes.axhline(HOT, color=HIGH_COLORS[0], linestyle="--", linewidth=2)
+    axes.set_xticks(positions, times, rotation=30)
+    axes.set_ylabel("Temperatur (°C)")
+    axes.yaxis.set_major_locator(MaxNLocator(integer=True))  # whole numbers on the axis
+    axes.grid(alpha=0.3)
+    graph.draw_idle()  # redraw when tkinter is ready
+
+
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 # ---------- Update the window ----------
 
 def color_label(label, text, colors):
     label.config(text=text, bg=colors[0], fg=colors[1])
 
 
-def update_status():
-    if connected:
-        color_label(pi_pill, "Raspberry Pi: Forbundet", OK_COLORS)
-        color_label(mqtt_pill, "MQTT: Forbundet", OK_COLORS)
-    else:
-        color_label(pi_pill, "Raspberry Pi: Ikke forbundet", ERROR_COLORS)
-        color_label(mqtt_pill, "MQTT: Ikke forbundet", ERROR_COLORS)
-
-    problems = ""
-    if not connected:
-        problems = "Ingen forbindelse til Raspberry Pi. "
-    for name in names:
-        if badges[name].cget("text") == "Offline":
-            problems = problems + names[name] + " har mistet forbindelsen. "
-
-    if problems == "":
-        text = "⚠ Offline-advarsel: Ingen advarsler"
-        colors = OK_COLORS
-    else:
-        text = "⚠ Offline-advarsel: " + problems
-        colors = WARNING_COLORS
-    color_label(warning, text, colors)
-    color_label(home_warning, text, colors)
-
-
 def show_value(name, text):
-    # Shows a new value on the card and on the start page, and saves it
+    # Shows a new value on the card and saves it
     if text == value_labels[name].cget("text"):
         return  # nothing new
     value_labels[name].config(text=text)
-    home_tiles[name].config(text=names[name] + ": " + text)
     add_event(names[name] + ": " + text)
     if name != BULB:
         run_sql("INSERT INTO data (time, device, value) VALUES (?, ?, ?)", (now(), names[name], text))
@@ -161,7 +188,13 @@ def show_value(name, text):
 
 def handle_temperature(data):
     if "temperature" in data:
+<<<<<<< HEAD
         show_value(TEMP, str(data["temperature"]) + " °C")
+=======
+        degrees = round(data["temperature"])  # whole degrees only
+        show_value(TEMP, str(degrees) + " °C")
+        color_temperature(degrees)
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def handle_motion(data):
@@ -187,7 +220,6 @@ def handle_button(data):
     action = data.get("action")
     if action:  # a click. (action is empty when nothing was clicked)
         value_labels[BUTTON].config(text=action)
-        home_tiles[BUTTON].config(text="Knap: " + action)
         add_event("Knap: " + action)
         button_pressed(action)
 
@@ -197,9 +229,6 @@ def handle_data(name, text):
         data = json.loads(text)
     except ValueError:
         return  # not valid data, for example an empty message
-
-    if badges[name].cget("text") == "Ukendt":
-        color_label(badges[name], "Online", OK_COLORS)  # we got a message, so the device is alive
 
     if name == TEMP:
         handle_temperature(data)
@@ -211,66 +240,30 @@ def handle_data(name, text):
         handle_button(data)
 
 
-def handle_availability(name, text):
-    if "offline" in text:
-        status = "Offline"
-        colors = ERROR_COLORS
-    else:
-        status = "Online"
-        colors = OK_COLORS
-    if badges[name].cget("text") != status:
-        add_event(names[name] + ": " + status)
-    color_label(badges[name], status, colors)
-
-
 # ---------- MQTT ----------
 
 def on_connect(client, userdata, flags, reason_code, properties):
-    global connected
-    if reason_code != 0:
-        return
-    connected = True
     for name in names:
         client.subscribe("zigbee2mqtt/" + name)
-        client.subscribe("zigbee2mqtt/" + name + "/availability")
     client.publish("zigbee2mqtt/" + BULB + "/get", json.dumps({"state": ""}))  # ask for the lamp state
-    add_event("MQTT: Forbundet")
-    update_status()
-
-
-def on_disconnect(client, userdata, disconnect_flags, reason_code, properties):
-    global connected
-    connected = False
-    add_event("MQTT: Mistede forbindelsen")
-    update_status()
 
 
 def on_message(client, userdata, msg):
-    text = msg.payload.decode()
-    parts = msg.topic.split("/")  # "zigbee2mqtt/temp_sensor/availability" -> 3 parts
-    name = parts[1]
-    if name in names:
-        if len(parts) == 3:
-            handle_availability(name, text)
-        else:
-            handle_data(name, text)
-    update_status()
+    name = msg.topic.split("/")[1]  # "zigbee2mqtt/temp_sensor" -> "temp_sensor"
+    handle_data(name, msg.payload.decode())
 
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.on_connect = on_connect
-client.on_disconnect = on_disconnect
 client.on_message = on_message
 
 
 # ---------- Control the lamp ----------
 
 def send_to_bulb(command):
-    if not connected:
-        messagebox.showerror("Ingen forbindelse", "Ingen forbindelse til Raspberry Pi.")
-        return
-    client.publish("zigbee2mqtt/" + BULB + "/set", json.dumps(command))
-    add_event("Lampe: Kommando sendt")
+    if client.is_connected():  # without contact nothing is sent, so nothing is logged
+        client.publish("zigbee2mqtt/" + BULB + "/set", json.dumps(command))
+        add_event("Lampe: Kommando sendt")
 
 
 def toggle_bulb():
@@ -300,6 +293,8 @@ def color_command(color):
 
 
 def pick_color():
+    if not client.is_connected():
+        return  # no contact, so there is no point in choosing a color
     rgb, hex_color = colorchooser.askcolor(title="Vælg farve")
     if hex_color:  # empty if the user pressed Cancel
         send_to_bulb({"state": "ON", "color": {"hex": hex_color}})
@@ -345,14 +340,49 @@ def show_page(page, size):
     page.tkraise()  # bring the page to the front
 
 
-def show_home():
-    show_page(home_page, "520x680")
-
-
 def show_advanced():
-    show_page(advanced_page, "980x640")
+    show_page(advanced_page, "980x600")
 
 
+<<<<<<< HEAD
+=======
+def show_chart():
+    show_page(chart_page, "980x520")
+
+
+def show_log():
+    search_log()  # load the newest events
+    show_page(log_page, "980x600")
+
+
+# ---------- Log page: search in the events ----------
+
+def long_time(timestamp):
+    return timestamp.replace("-", "/")  # "2026-12-04 11:09:34" -> "2026/12/04 11:09:34"
+
+
+def search_log():
+    word = search_box.get().strip()
+    text_pattern = "%" + word + "%"  # % means "anything before or after the word"
+    date_pattern = "%" + word.replace("/", "-") + "%"  # the database stores dates with -
+    rows = run_sql("SELECT time, message FROM events WHERE time LIKE ? OR message LIKE ? "
+                   "ORDER BY id DESC LIMIT 500", (date_pattern, text_pattern))
+    log_list.delete(0, "end")
+    for time, message in rows:
+        log_list.insert("end", long_time(time) + "   " + message)
+    result_label.config(text=f"Viser {len(rows)} hændelser (højst 500)")
+
+
+def search_on_enter(event):
+    search_log()
+
+
+def show_all():
+    search_box.delete(0, "end")
+    search_log()
+
+
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 def close():
     client.disconnect()
     root.destroy()
@@ -366,11 +396,21 @@ root.configure(bg=BG)
 root.columnconfigure(0, weight=1)
 root.rowconfigure(0, weight=1)
 
+<<<<<<< HEAD
 # Two pages on top of each other. show_page brings one of them to the front.
 home_page = tk.Frame(root, bg=BG)
 advanced_page = tk.Frame(root, bg=BG)
 home_page.grid(row=0, column=0, sticky="nsew")
 advanced_page.grid(row=0, column=0, sticky="nsew")
+=======
+# Three pages on top of each other. show_page brings one of them to the front.
+advanced_page = tk.Frame(root, bg=BG)
+chart_page = tk.Frame(root, bg=BG)
+log_page = tk.Frame(root, bg=BG)
+advanced_page.grid(row=0, column=0, sticky="nsew")
+chart_page.grid(row=0, column=0, sticky="nsew")
+log_page.grid(row=0, column=0, sticky="nsew")
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 
 def make_button(parent, text, command, bg=BLUE, fg="white"):
@@ -378,6 +418,7 @@ def make_button(parent, text, command, bg=BLUE, fg="white"):
                      font=BOLD, padx=12, pady=5)
 
 
+<<<<<<< HEAD
 # ===== Start page: Home =====
 
 home_warning = tk.Label(home_page, anchor="w", justify="left", wraplength=470, padx=14, pady=10,
@@ -421,6 +462,8 @@ tk.Label(data_box, text="Tid".ljust(10) + "Data", bg=WHITE, fg=GREY, font=("Cons
 home_table = tk.Listbox(data_box, font=("Consolas", 10), bd=0, highlightthickness=0, height=6)
 home_table.pack(fill="both", expand=True)
 
+=======
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 # ===== Advanced page: System oversigt =====
 
 advanced_page.columnconfigure(0, weight=1)
@@ -431,11 +474,7 @@ header.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 6))
 header.columnconfigure(0, weight=1)
 tk.Label(header, text="Smart Home - System oversigt", bg=BG, fg=DARK,
          font=(FONT, 15, "bold")).grid(row=0, column=0, sticky="w")
-pi_pill = tk.Label(header, font=BOLD, padx=12, pady=5)
-pi_pill.grid(row=0, column=1, padx=4)
-mqtt_pill = tk.Label(header, font=BOLD, padx=12, pady=5)
-mqtt_pill.grid(row=0, column=2)
-make_button(header, "Tilbage", show_home, LIGHT, DARK).grid(row=0, column=3, padx=(10, 0))
+make_button(header, "Log", show_log).grid(row=0, column=1)
 
 tk.Label(advanced_page, text="Aktuel status", bg=BG, fg=DARK, font=(FONT, 12, "bold")).grid(
     row=1, column=0, sticky="w", padx=16)
@@ -449,11 +488,8 @@ def make_card(column, name):
     card.grid(row=0, column=column, sticky="nsew", padx=5)
     cards_frame.columnconfigure(column, weight=1, uniform="cards")  # all cards the same width
     tk.Label(card, text=names[name], bg=WHITE, fg=GREY).pack(anchor="w")
-    value_labels[name] = tk.Label(card, text="--", bg=WHITE, fg=DARK, font=(FONT, 15, "bold"))
+    value_labels[name] = tk.Label(card, text="--", bg=WHITE, fg=DARK, font=(FONT, 15, "bold"), padx=6)
     value_labels[name].pack(anchor="w", pady=6)
-    badges[name] = tk.Label(card, font=(FONT, 9, "bold"), padx=10, pady=2)
-    badges[name].pack(anchor="w")
-    color_label(badges[name], "Ukendt", UNKNOWN_COLORS)
     return card
 
 
@@ -470,7 +506,7 @@ bulb_button.pack(side="left")
 make_button(bulb_buttons, "Farve", pick_color, LIGHT, DARK).pack(side="left", padx=(6, 0))
 
 middle = tk.Frame(advanced_page, bg=BG)
-middle.grid(row=3, column=0, sticky="nsew", padx=11, pady=6)
+middle.grid(row=3, column=0, sticky="nsew", padx=11, pady=(6, 14))
 middle.rowconfigure(0, weight=1)
 
 
@@ -498,8 +534,66 @@ table.pack(fill="both", expand=True)
 events_list = tk.Listbox(event_panel, font=(FONT, 10), bd=0, highlightthickness=0)
 events_list.pack(fill="both", expand=True)
 
+<<<<<<< HEAD
 warning = tk.Label(advanced_page, anchor="w", justify="left", padx=14, pady=10, font=BOLD)
 warning.grid(row=4, column=0, sticky="ew", padx=16, pady=(6, 14))
+=======
+# ===== Chart page: temperature =====
+
+chart_top = tk.Frame(chart_page, bg=BG)
+chart_top.pack(fill="x", padx=16, pady=(14, 6))
+make_button(chart_top, "Tilbage", show_advanced, LIGHT, DARK).pack(side="left", padx=(0, 16))
+tk.Label(chart_top, text="Temperatur (seneste 12 målinger)", bg=BG, fg=DARK,
+         font=(FONT, 15, "bold")).pack(side="left")
+
+chart_box = tk.Frame(chart_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
+                     padx=12, pady=8)
+chart_box.pack(fill="x", padx=16)
+legend = tk.Frame(chart_box, bg=WHITE)
+legend.pack(fill="x")
+# Temperatures are whole numbers, so the three ranges never share a number
+for text, colors in ((f"God (op til {WARM - 1} °C)", GOOD_COLORS),
+                     (f"Middel ({WARM} - {HOT - 1} °C)", MEDIUM_COLORS),
+                     (f"Høj ({HOT} °C og op)", HIGH_COLORS)):
+    box = tk.Label(legend, font=BOLD, padx=10, pady=3)
+    color_label(box, text, colors)
+    box.pack(side="left", padx=(0, 8))
+figure = Figure(figsize=(9.2, 3.8), dpi=100)
+figure.subplots_adjust(left=0.07, right=0.98, bottom=0.18, top=0.97)  # room for the labels
+axes = figure.add_subplot()
+graph = FigureCanvasTkAgg(figure, master=chart_box)
+graph.get_tk_widget().pack(fill="x")
+
+# ===== Log page =====
+
+log_top = tk.Frame(log_page, bg=BG)
+log_top.pack(fill="x", padx=16, pady=(14, 6))
+make_button(log_top, "Tilbage", show_advanced, LIGHT, DARK).pack(side="left", padx=(0, 16))
+tk.Label(log_top, text="Log", bg=BG, fg=DARK, font=(FONT, 15, "bold")).pack(side="left")
+
+search_row = tk.Frame(log_page, bg=BG)
+search_row.pack(fill="x", padx=16, pady=6)
+tk.Label(search_row, text="Søg:", bg=BG, fg=DARK, font=BOLD).pack(side="left")
+search_box = tk.Entry(search_row, font=(FONT, 11), width=30)
+search_box.pack(side="left", padx=8)
+search_box.bind("<Return>", search_on_enter)  # Enter does the same as the button
+make_button(search_row, "Søg", search_log).pack(side="left")
+make_button(search_row, "Vis alle", show_all, LIGHT, DARK).pack(side="left", padx=8)
+result_label = tk.Label(search_row, bg=BG, fg=GREY)
+result_label.pack(side="right")
+
+log_box = tk.Frame(log_page, bg=WHITE, highlightbackground=BORDER, highlightthickness=1,
+                   padx=12, pady=10)
+log_box.pack(fill="both", expand=True, padx=16, pady=(6, 14))
+tk.Label(log_box, text="Dato".ljust(11) + "Tid".ljust(11) + "Hændelse", bg=WHITE, fg=GREY,
+         font=("Consolas", 10, "bold"), anchor="w").pack(fill="x")
+scrollbar = tk.Scrollbar(log_box)
+scrollbar.pack(side="right", fill="y")
+log_list = tk.Listbox(log_box, font=("Consolas", 10), bd=0, highlightthickness=0,
+                      yscrollcommand=scrollbar.set)
+log_list.pack(side="left", fill="both", expand=True)
+scrollbar.config(command=log_list.yview)
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 
 # ---------- Start ----------
 
@@ -509,12 +603,18 @@ for name in names:
     if rows:
         saved_value = rows[0][0]
         value_labels[name].config(text=saved_value)
+<<<<<<< HEAD
         home_tiles[name].config(text=names[name] + ": " + saved_value)
+=======
+        if name == TEMP:
+            degrees = round(float(saved_value.split()[0]))  # older readings may have decimals
+            value_labels[name].config(text=str(degrees) + " °C")
+            color_temperature(degrees)
+>>>>>>> eba0faa9e5211580325d9c177c6345ca10e3e33e
 refresh_table()
 for time, message in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
     events_list.insert("end", clock(time) + "   " + message)
-update_status()
-show_home()
+show_advanced()
 
 if __name__ == "__main__":
     root.protocol("WM_DELETE_WINDOW", close)
