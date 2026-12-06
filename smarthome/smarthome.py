@@ -75,23 +75,46 @@ def clock(timestamp):
     return timestamp[11:]  # "2026-12-01 14:30:05" -> "14:30:05"
 
 
+def open_database():
+    db = sqlite3.connect("smarthome.db")
+    db.execute("PRAGMA foreign_keys = ON")  # SQLite only checks relations when this is on
+    return db
+
+
 def run_sql(sql, values=()):
     # Opens the database, runs one command, closes it again
-    db = sqlite3.connect("smarthome.db")
+    db = open_database()
     rows = db.execute(sql, values).fetchall()
     db.commit()
     db.close()
     return rows
 
 
+def insert_row(sql, values):
+    # Like run_sql, but gives back the id of the new row
+    db = open_database()
+    new_id = db.execute(sql, values).lastrowid
+    db.commit()
+    db.close()
+    return new_id
+
+
 run_sql("CREATE TABLE IF NOT EXISTS data (id INTEGER PRIMARY KEY, time TEXT, device TEXT, value TEXT)")
-run_sql("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, time TEXT, message TEXT)")
+# Relation: an event can belong to one reading in data (data_id). data_id is empty for events
+# that are not about a reading. If a reading is deleted, its events are kept.
+run_sql("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, time TEXT, message TEXT, "
+        "data_id INTEGER REFERENCES data(id) ON DELETE SET NULL)")
+try:
+    # A database made by an older version of the program does not have data_id yet
+    run_sql("ALTER TABLE events ADD COLUMN data_id INTEGER REFERENCES data(id) ON DELETE SET NULL")
+except sqlite3.OperationalError:
+    pass  # the column is already there
 
 
-def add_event(text):
+def add_event(text, data_id=None):
     # Save in the database, in the log file and show it in the window
     time = now()
-    run_sql("INSERT INTO events (time, message) VALUES (?, ?)", (time, text))
+    run_sql("INSERT INTO events (time, message, data_id) VALUES (?, ?, ?)", (time, text, data_id))
     with open("smarthome.log", "a", encoding="utf-8") as log_file:
         log_file.write(time + "  " + text + "\n")
     events_list.insert(0, clock(time) + "   " + text)
@@ -163,14 +186,16 @@ def color_label(label, text, colors):
 
 
 def show_value(name, text):
-    # Shows a new value on the card and saves it
+    # Shows a new value on the card and saves it. The event is linked to the saved reading.
     if text == value_labels[name].cget("text"):
         return  # nothing new
     value_labels[name].config(text=text)
-    add_event(names[name] + ": " + text)
+    data_id = None  # the lamp is not saved as a reading, so its event has no reading
     if name != BULB:
-        run_sql("INSERT INTO data (time, device, value) VALUES (?, ?, ?)", (now(), names[name], text))
+        data_id = insert_row("INSERT INTO data (time, device, value) VALUES (?, ?, ?)",
+                             (now(), names[name], text))
         refresh_table()
+    add_event(names[name] + ": " + text, data_id)
 
 
 # ---------- Handle messages from the devices ----------
