@@ -61,7 +61,7 @@ motion_turned_on = False   # did the motion sensor turn the lamp on?
 party_on = False
 color_index = 0
 temperature_index = 0
-table_ids = []             # database id of every line in the data table
+table_ids = []             # dataid of every line in the data table
 value_labels = {}          # device name -> the big text on its card
 
 
@@ -99,40 +99,45 @@ def insert_row(sql, values):
     return new_id
 
 
-run_sql("CREATE TABLE IF NOT EXISTS data (id INTEGER PRIMARY KEY, time TEXT, device TEXT, value TEXT)")
-# Relation: an event can belong to one reading in data (data_id). data_id is empty for events
+run_sql("CREATE TABLE IF NOT EXISTS data (dataid INTEGER PRIMARY KEY, time TEXT, device TEXT, value TEXT)")
+# Relation: an event can belong to one reading in data (dataid). dataid is empty for events
 # that are not about a reading. If a reading is deleted, its events are kept.
-run_sql("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, time TEXT, message TEXT, "
-        "data_id INTEGER REFERENCES data(id) ON DELETE SET NULL)")
-try:
-    # A database made by an older version of the program does not have data_id yet
-    run_sql("ALTER TABLE events ADD COLUMN data_id INTEGER REFERENCES data(id) ON DELETE SET NULL")
-except sqlite3.OperationalError:
-    pass  # the column is already there
+run_sql("CREATE TABLE IF NOT EXISTS events (eventid INTEGER PRIMARY KEY, time TEXT, message TEXT, "
+        "dataid INTEGER REFERENCES data(dataid) ON DELETE SET NULL)")
+
+# A database made by an older version has other column names. Rename them, and add dataid if it is missing.
+for old_change in ("ALTER TABLE data RENAME COLUMN id TO dataid",
+                   "ALTER TABLE events RENAME COLUMN id TO eventid",
+                   "ALTER TABLE events RENAME COLUMN data_id TO dataid",
+                   "ALTER TABLE events ADD COLUMN dataid INTEGER REFERENCES data(dataid) ON DELETE SET NULL"):
+    try:
+        run_sql(old_change)
+    except sqlite3.OperationalError:
+        pass  # this change was not needed
 
 
-def add_event(text, data_id=None):
+def add_event(text, dataid=None):
     # Save in the database, in the log file and show it in the window
     time = now()
-    run_sql("INSERT INTO events (time, message, data_id) VALUES (?, ?, ?)", (time, text, data_id))
+    run_sql("INSERT INTO events (time, message, dataid) VALUES (?, ?, ?)", (time, text, dataid))
     with open("smarthome.log", "a", encoding="utf-8") as log_file:
         log_file.write(time + "  " + text + "\n")
     events_list.insert(0, clock(time) + "   " + text)
 
 
 def refresh_table():
-    rows = run_sql("SELECT id, time, device, value FROM data ORDER BY id DESC LIMIT 50")
+    rows = run_sql("SELECT dataid, time, device, value FROM data ORDER BY dataid DESC LIMIT 50")
     table.delete(0, "end")
     table_ids.clear()
-    for row_id, time, device, value in rows:
+    for dataid, time, device, value in rows:
         table.insert("end", clock(time).ljust(10) + device.ljust(13) + value)
-        table_ids.append(row_id)
+        table_ids.append(dataid)
     root.after_idle(draw_chart)  # matplotlib must draw in tkinter's own thread, not the MQTT thread
 
 
 def delete_selected():
     for index in table.curselection():
-        run_sql("DELETE FROM data WHERE id = ?", (table_ids[index],))
+        run_sql("DELETE FROM data WHERE dataid = ?", (table_ids[index],))
     refresh_table()
 
 
@@ -154,7 +159,7 @@ def color_temperature(degrees):
 
 def draw_chart():
     # Line graph of the 12 newest temperature readings
-    rows = run_sql("SELECT time, value FROM data WHERE device = ? ORDER BY id DESC LIMIT 12", (names[TEMP],))
+    rows = run_sql("SELECT time, value FROM data WHERE device = ? ORDER BY dataid DESC LIMIT 12", (names[TEMP],))
     rows.reverse()  # oldest to the left
 
     times = []
@@ -190,12 +195,12 @@ def show_value(name, text):
     if text == value_labels[name].cget("text"):
         return  # nothing new
     value_labels[name].config(text=text)
-    data_id = None  # the lamp is not saved as a reading, so its event has no reading
+    dataid = None  # the lamp is not saved as a reading, so its event has no reading
     if name != BULB:
-        data_id = insert_row("INSERT INTO data (time, device, value) VALUES (?, ?, ?)",
+        dataid = insert_row("INSERT INTO data (time, device, value) VALUES (?, ?, ?)",
                              (now(), names[name], text))
         refresh_table()
-    add_event(names[name] + ": " + text, data_id)
+    add_event(names[name] + ": " + text, dataid)
 
 
 # ---------- Handle messages from the devices ----------
@@ -374,7 +379,7 @@ def search_log():
     text_pattern = "%" + word + "%"  # % means "anything before or after the word"
     date_pattern = "%" + word.replace("/", "-") + "%"  # the database stores dates with -
     rows = run_sql("SELECT time, message FROM events WHERE time LIKE ? OR message LIKE ? "
-                   "ORDER BY id DESC LIMIT 500", (date_pattern, text_pattern))
+                   "ORDER BY eventid DESC LIMIT 500", (date_pattern, text_pattern))
     log_list.delete(0, "end")
     for time, message in rows:
         log_list.insert("end", long_time(time) + "   " + message)
@@ -548,7 +553,7 @@ scrollbar.config(command=log_list.yview)
 
 # Show the newest saved values, so the cards are not empty when the program starts
 for name in names:
-    rows = run_sql("SELECT value FROM data WHERE device = ? ORDER BY id DESC LIMIT 1", (names[name],))
+    rows = run_sql("SELECT value FROM data WHERE device = ? ORDER BY dataid DESC LIMIT 1", (names[name],))
     if rows:
         saved_value = rows[0][0]
         value_labels[name].config(text=saved_value)
@@ -557,7 +562,7 @@ for name in names:
             value_labels[name].config(text=str(degrees) + " °C")
             color_temperature(degrees)
 refresh_table()
-for time, message in run_sql("SELECT time, message FROM events ORDER BY id DESC LIMIT 50"):
+for time, message in run_sql("SELECT time, message FROM events ORDER BY eventid DESC LIMIT 50"):
     events_list.insert("end", clock(time) + "   " + message)
 show_advanced()
 
