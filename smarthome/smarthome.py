@@ -99,7 +99,14 @@ def insert_row(sql, values):
     return new_id
 
 
-run_sql("CREATE TABLE IF NOT EXISTS data (dataid INTEGER PRIMARY KEY, time TEXT, device TEXT, value TEXT)")
+# All the devices. name is the Zigbee2MQTT name, title is the text shown in the window.
+run_sql("CREATE TABLE IF NOT EXISTS devices (deviceid INTEGER PRIMARY KEY, name TEXT UNIQUE, title TEXT)")
+for name in names:
+    run_sql("INSERT OR IGNORE INTO devices (name, title) VALUES (?, ?)", (name, names[name]))  # skip if it is there
+
+# Relation: every reading belongs to one device (deviceid).
+run_sql("CREATE TABLE IF NOT EXISTS data (dataid INTEGER PRIMARY KEY, time TEXT, "
+        "deviceid INTEGER REFERENCES devices(deviceid), value TEXT)")
 # Relation: an event can belong to one reading in data (dataid). dataid is empty for events
 # that are not about a reading. If a reading is deleted, its events are kept.
 run_sql("CREATE TABLE IF NOT EXISTS events (eventid INTEGER PRIMARY KEY, time TEXT, message TEXT, "
@@ -109,11 +116,20 @@ run_sql("CREATE TABLE IF NOT EXISTS events (eventid INTEGER PRIMARY KEY, time TE
 for old_change in ("ALTER TABLE data RENAME COLUMN id TO dataid",
                    "ALTER TABLE events RENAME COLUMN id TO eventid",
                    "ALTER TABLE events RENAME COLUMN data_id TO dataid",
-                   "ALTER TABLE events ADD COLUMN dataid INTEGER REFERENCES data(dataid) ON DELETE SET NULL"):
+                   "ALTER TABLE events ADD COLUMN dataid INTEGER REFERENCES data(dataid) ON DELETE SET NULL",
+                   "ALTER TABLE data ADD COLUMN deviceid INTEGER REFERENCES devices(deviceid)",
+                   # old readings saved the device as text: find its deviceid from the title
+                   "UPDATE data SET deviceid = (SELECT deviceid FROM devices WHERE title = data.device) "
+                   "WHERE deviceid IS NULL"):
     try:
         run_sql(old_change)
     except sqlite3.OperationalError:
         pass  # this change was not needed
+
+
+def device_id(name):
+    # "temp_sensor" -> its deviceid in the devices table
+    return run_sql("SELECT deviceid FROM devices WHERE name = ?", (name,))[0][0]
 
 
 def add_event(text, dataid=None):
@@ -126,7 +142,9 @@ def add_event(text, dataid=None):
 
 
 def refresh_table():
-    rows = run_sql("SELECT dataid, time, device, value FROM data ORDER BY dataid DESC LIMIT 50")
+    # JOIN finds the title of the device for every reading
+    rows = run_sql("SELECT data.dataid, data.time, devices.title, data.value FROM data "
+                   "JOIN devices ON data.deviceid = devices.deviceid ORDER BY data.dataid DESC LIMIT 50")
     table.delete(0, "end")
     table_ids.clear()
     for dataid, time, device, value in rows:
@@ -159,7 +177,7 @@ def color_temperature(degrees):
 
 def draw_chart():
     # Line graph of the 12 newest temperature readings
-    rows = run_sql("SELECT time, value FROM data WHERE device = ? ORDER BY dataid DESC LIMIT 12", (names[TEMP],))
+    rows = run_sql("SELECT time, value FROM data WHERE deviceid = ? ORDER BY dataid DESC LIMIT 12", (device_id(TEMP),))
     rows.reverse()  # oldest to the left
 
     times = []
@@ -197,8 +215,8 @@ def show_value(name, text):
     value_labels[name].config(text=text)
     dataid = None  # the lamp is not saved as a reading, so its event has no reading
     if name != BULB:
-        dataid = insert_row("INSERT INTO data (time, device, value) VALUES (?, ?, ?)",
-                             (now(), names[name], text))
+        dataid = insert_row("INSERT INTO data (time, deviceid, value) VALUES (?, ?, ?)",
+                             (now(), device_id(name), text))
         refresh_table()
     add_event(names[name] + ": " + text, dataid)
 
@@ -553,7 +571,7 @@ scrollbar.config(command=log_list.yview)
 
 # Show the newest saved values, so the cards are not empty when the program starts
 for name in names:
-    rows = run_sql("SELECT value FROM data WHERE device = ? ORDER BY dataid DESC LIMIT 1", (names[name],))
+    rows = run_sql("SELECT value FROM data WHERE deviceid = ? ORDER BY dataid DESC LIMIT 1", (device_id(name),))
     if rows:
         saved_value = rows[0][0]
         value_labels[name].config(text=saved_value)
