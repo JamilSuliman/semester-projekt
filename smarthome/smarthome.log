@@ -240,3 +240,542 @@
 2026-11-26 11:58:53  Pære: Kommando sendt
 2026-11-26 11:59:05  Bevægelse: Bevægelse
 2026-11-26 11:59:08  MQTT: Mistede forbindelsen
+2026-12-08 12:01:06  Bevægelse: Ja
+2026-12-08 12:01:06  Lampe: Kommando sendt
+2026-12-08 12:01:06  Lampe: Tændt
+2026-12-08 12:01:20  Lampe: Kommando sendt
+2026-12-08 12:01:20  Lampe: Slukket
+2026-12-08 12:01:25  Lampe: Kommando sendt
+2026-12-08 12:01:25  Lampe: Tændt
+2026-12-08 12:01:28  Lampe: Kommando sendt
+2026-12-08 12:01:28  Lampe: Slukket
+2026-12-08 12:02:36  Bevægelse: Nej
+2026-12-08 12:02:36  Lampe: Kommando sendt
+2026-12-08 12:02:43  Bevægelse: Ja
+2026-12-08 12:02:43  Lampe: Kommando sendt
+2026-12-08 12:02:43  Lampe: Tændt
+2026-12-08 12:04:06  Knap: single
+2026-12-08 12:04:06  Lampe: Kommando sendt
+2026-12-08 12:04:09  Knap: triple
+2026-12-08 12:04:09  Lampe: Kommando sendt
+2026-12-08 12:04:09  Lampe: Slukket
+2026-12-08 12:04:17  Knap: single
+2026-12-08 12:04:17  Lampe: Kommando sendt
+2026-12-08 12:04:17  Lampe: Tændt
+2026-12-08 12:04:19  Knap: triple
+2026-12-08 12:04:19  Lampe: Kommando sendt
+2026-12-08 12:04:19  Lampe: Slukket
+2026-12-08 12:04:21  Knap: double
+2026-12-08 12:04:21  Lampe: Kommando sendt
+2026-12-08 12:04:21  Lampe: Tændt
+2026-12-08 12:04:23  Knap: double
+2026-12-08 12:04:23  Lampe: Kommando sendt
+2026-12-08 12:04:35  Knap: many
+2026-12-08 12:04:35  Lampe: Kommando sendt
+2026-12-08 12:04:38  Knap: many
+2026-12-08 12:04:38  Lampe: Kommando sendt
+2026-12-08 12:04:41  Knap: quadruple
+2026-12-08 12:04:49  Knap: double
+2026-12-08 12:04:49  Lampe: Kommando sendt
+2026-12-08 12:04:51  Knap: double
+2026-12-08 12:04:51  Lampe: Kommando sendt
+2026-12-08 12:04:53  Knap: quadruple
+2026-12-08 12:04:55  Knap: many
+2026-12-08 12:04:55  Lampe: Kommando sendt
+2026-12-08 12:04:57  Knap: many
+2026-12-08 12:04:57  Lampe: Kommando sendt
+2026-12-08 12:04:59  Knap: many
+2026-12-08 12:04:59  Lampe: Kommando sendt
+2026-12-08 12:05:01  Knap: many
+2026-12-08 12:05:01  Lampe: Kommando sendt
+2026-12-08 12:05:02  Knap: many
+2026-12-08 12:05:02  Lampe: Kommando sendt
+2026-12-08 12:05:04  Knap: many
+2026-12-08 12:05:04  Lampe: Kommando sendt
+2026-12-08 12:05:06  Knap: many
+2026-12-08 12:05:06  Lampe: Kommando sendt
+2026-12-08 12:05:08  Knap: double
+2026-12-08 12:05:08  Lampe: Kommando sendt
+2026-12-08 12:05:09  Knap: single
+2026-12-08 12:05:09  Lampe: Kommando sendt
+2026-12-08 12:05:11  Knap: double
+2026-12-08 12:05:11  Lampe: Kommando sendt
+2026-12-08 12:05:13  Knap: triple
+2026-12-08 12:05:13  Lampe: Kommando sendt
+2026-12-08 12:05:13  Lampe: Slukket
+2026-12-08 12:05:16  Knap: single
+2026-12-08 12:05:16  Lampe: Kommando sendt
+2026-12-08 12:05:16  Lampe: Tændt
+2026-12-08 12:05:18  Knap: triple
+2026-12-08 12:05:18  Lampe: Kommando sendt
+2026-12-08 12:05:18  Lampe: Slukket
+2026-12-08 12:05:20  Knap: single
+2026-12-08 12:05:20  Lampe: Kommando sendt
+2026-12-08 12:05:20  Lampe: Tændt
+2026-12-08 12:05:22  Knap: double
+2026-12-08 12:05:22  Lampe: Kommando sendt
+2026-12-08 12:05:23  Knap: double
+2026-12-08 12:05:23  Lampe: Kommando sendt
+2026-12-08 12:05:26  Bevægelse: Nej
+2026-12-08 12:05:26  Lampe: Kommando sendt
+2026-12-08 12:05:26  Lampe: Slukket
+2026-12-08 12:05:27  Knap: triple
+2026-12-08 12:05:27  Lampe: Kommando sendt
+2026-12-08 12:05:28  Bevægelse: Ja
+2026-12-08 12:05:28  Lampe: Kommando sendt
+2026-12-08 12:05:29  Lampe: Tændt
+2026-12-08 12:06:12  Temperatur: 30 °C
+2026-12-08 12:06:22  Temperatur: 31 °C
+2026-12-08 12:08:06  Temperatur: 30 °C
+2026-12-08 12:08:15  Bevægelse: Nej
+2026-12-08 12:08:16  Lampe: Kommando sendt
+2026-12-08 12:08:16  Lampe: Slukket
+2026-12-08 12:08:17  Temperatur: 29 °C
+2026-12-08 12:08:32  Temperatur: 28 °C
+2026-12-08 12:08:42  Temperatur: 27 °C
+2026-12-08 12:08:58  Temperatur: 26 °C
+2026-12-08 12:09:03  Temperatur: 25 °C
+2026-12-08 12:09:14  Temperatur: 24 °C
+2026-12-08 12:09:24  Temperatur: 23 °C
+2026-12-08 12:09:45  Temperatur: 22 °C
+2026-12-08 12:09:55  Temperatur: 21 °C
+2026-12-08 12:10:05  Temperatur: 20 °C
+2026-12-08 12:10:26  Temperatur: 19 °C
+2026-12-08 12:10:47  Temperatur: 18 °C
+2026-12-08 12:10:48  Bevægelse: Ja
+2026-12-08 12:10:48  Lampe: Kommando sendt
+2026-12-08 12:10:48  Lampe: Tændt
+2026-12-08 12:10:52  Temperatur: 19 °C
+2026-12-08 12:12:03  Temperatur: 20 °C
+2026-12-08 12:12:18  Bevægelse: Nej
+2026-12-08 12:12:18  Lampe: Kommando sendt
+2026-12-08 12:12:18  Lampe: Slukket
+2026-12-08 12:13:37  Lampe: Kommando sendt
+2026-12-08 12:13:37  Lampe: Tændt
+2026-12-08 12:13:39  Temperatur: 21 °C
+2026-12-08 12:13:43  Lampe: Kommando sendt
+2026-12-08 12:13:49  Lampe: Kommando sendt
+2026-12-08 12:13:54  Lampe: Kommando sendt
+2026-12-08 12:13:59  Lampe: Kommando sendt
+2026-12-08 12:14:05  Lampe: Kommando sendt
+2026-12-08 12:16:26  Temperatur: 22 °C
+2026-12-08 12:22:33  Temperatur: 23 °C
+2026-12-08 12:50:56  Bevægelse: Ja
+2026-12-08 12:51:08  Knap: triple
+2026-12-08 12:51:08  Lampe: Kommando sendt
+2026-12-08 12:51:08  Lampe: Slukket
+2026-12-08 12:52:26  Bevægelse: Nej
+2026-12-08 12:55:13  Bevægelse: Ja
+2026-12-08 12:55:13  Lampe: Kommando sendt
+2026-12-08 12:55:13  Lampe: Tændt
+2026-12-08 12:56:43  Bevægelse: Nej
+2026-12-08 12:56:43  Lampe: Kommando sendt
+2026-12-08 12:56:43  Lampe: Slukket
+2026-12-08 12:57:04  Bevægelse: Ja
+2026-12-08 12:57:04  Lampe: Kommando sendt
+2026-12-08 12:57:04  Lampe: Tændt
+2026-12-08 12:58:34  Bevægelse: Nej
+2026-12-08 12:58:34  Lampe: Kommando sendt
+2026-12-08 12:58:34  Lampe: Slukket
+2026-12-08 12:58:46  Bevægelse: Ja
+2026-12-08 12:58:46  Lampe: Kommando sendt
+2026-12-08 12:58:46  Lampe: Tændt
+2026-12-08 13:00:16  Bevægelse: Nej
+2026-12-08 13:00:16  Lampe: Kommando sendt
+2026-12-08 13:52:32  Temperatur: 22 °C
+2026-12-10 09:38:12  Lampe: Tændt
+2026-12-10 09:38:14  Lampe: Kommando sendt
+2026-12-10 09:38:15  Lampe: Slukket
+2026-12-10 09:38:16  Lampe: Kommando sendt
+2026-12-10 09:38:16  Lampe: Tændt
+2026-12-10 09:38:17  Knap: single
+2026-12-10 09:38:17  Lampe: Kommando sendt
+2026-12-10 09:38:18  Knap: single
+2026-12-10 09:38:18  Lampe: Kommando sendt
+2026-12-10 09:38:19  Knap: single
+2026-12-10 09:38:19  Lampe: Kommando sendt
+2026-12-10 09:38:21  Knap: single
+2026-12-10 09:38:21  Lampe: Kommando sendt
+2026-12-10 09:38:23  Knap: single
+2026-12-10 09:38:23  Lampe: Kommando sendt
+2026-12-10 09:38:25  Knap: double
+2026-12-10 09:38:25  Lampe: Kommando sendt
+2026-12-10 09:38:26  Knap: double
+2026-12-10 09:38:26  Lampe: Kommando sendt
+2026-12-10 09:38:28  Knap: triple
+2026-12-10 09:38:28  Lampe: Kommando sendt
+2026-12-10 09:38:29  Lampe: Slukket
+2026-12-10 09:38:31  Knap: single
+2026-12-10 09:38:31  Lampe: Kommando sendt
+2026-12-10 09:38:31  Lampe: Tændt
+2026-12-10 09:38:34  Knap: quadruple
+2026-12-10 09:38:39  Knap: many
+2026-12-10 09:38:39  Lampe: Kommando sendt
+2026-12-10 09:38:47  Knap: many
+2026-12-10 09:38:47  Lampe: Kommando sendt
+2026-12-10 09:38:50  Knap: many
+2026-12-10 09:38:50  Lampe: Kommando sendt
+2026-12-10 09:38:53  Knap: many
+2026-12-10 09:38:53  Lampe: Kommando sendt
+2026-12-10 09:38:56  Knap: many
+2026-12-10 09:38:56  Lampe: Kommando sendt
+2026-12-10 09:39:10  Knap: many
+2026-12-10 09:39:10  Lampe: Kommando sendt
+2026-12-10 09:39:12  Knap: triple
+2026-12-10 09:39:12  Lampe: Kommando sendt
+2026-12-10 09:39:12  Lampe: Slukket
+2026-12-10 09:39:14  Knap: single
+2026-12-10 09:39:14  Lampe: Kommando sendt
+2026-12-10 09:39:14  Lampe: Tændt
+2026-12-10 09:39:16  Knap: double
+2026-12-10 09:39:16  Lampe: Kommando sendt
+2026-12-10 09:39:19  Knap: double
+2026-12-10 09:39:19  Lampe: Kommando sendt
+2026-12-10 09:39:20  Knap: double
+2026-12-10 09:39:20  Lampe: Kommando sendt
+2026-12-10 09:39:22  Knap: double
+2026-12-10 09:39:22  Lampe: Kommando sendt
+2026-12-10 09:39:23  Knap: double
+2026-12-10 09:39:23  Lampe: Kommando sendt
+2026-12-10 09:39:24  Knap: double
+2026-12-10 09:39:24  Lampe: Kommando sendt
+2026-12-10 09:39:26  Knap: double
+2026-12-10 09:39:26  Lampe: Kommando sendt
+2026-12-10 09:39:27  Knap: double
+2026-12-10 09:39:27  Lampe: Kommando sendt
+2026-12-10 09:39:29  Knap: double
+2026-12-10 09:39:29  Lampe: Kommando sendt
+2026-12-10 09:39:30  Knap: double
+2026-12-10 09:39:30  Lampe: Kommando sendt
+2026-12-10 09:39:31  Knap: double
+2026-12-10 09:39:31  Lampe: Kommando sendt
+2026-12-10 09:39:33  Knap: double
+2026-12-10 09:39:33  Lampe: Kommando sendt
+2026-12-10 09:39:34  Knap: double
+2026-12-10 09:39:34  Lampe: Kommando sendt
+2026-12-10 09:39:52  Knap: single
+2026-12-10 09:39:52  Lampe: Kommando sendt
+2026-12-10 09:39:55  Knap: single
+2026-12-10 09:39:55  Lampe: Kommando sendt
+2026-12-10 09:40:12  Temperatur: 21 °C
+2026-12-10 09:40:15  Knap: double
+2026-12-10 09:40:15  Lampe: Kommando sendt
+2026-12-10 09:40:18  Knap: double
+2026-12-10 09:40:18  Lampe: Kommando sendt
+2026-12-10 09:40:21  Knap: double
+2026-12-10 09:40:21  Lampe: Kommando sendt
+2026-12-10 09:40:22  Temperatur: 22 °C
+2026-12-10 09:40:33  Temperatur: 23 °C
+2026-12-10 09:40:38  Temperatur: 24 °C
+2026-12-10 09:40:54  Temperatur: 25 °C
+2026-12-10 09:41:10  Temperatur: 26 °C
+2026-12-10 09:41:30  Temperatur: 27 °C
+2026-12-10 09:41:41  Temperatur: 28 °C
+2026-12-10 09:42:11  Temperatur: 29 °C
+2026-12-10 09:42:47  Temperatur: 30 °C
+2026-12-10 09:43:23  Temperatur: 31 °C
+2026-12-10 09:43:58  Temperatur: 32 °C
+2026-12-10 09:45:15  Temperatur: 31 °C
+2026-12-10 09:45:50  Temperatur: 30 °C
+2026-12-10 09:46:11  Temperatur: 29 °C
+2026-12-10 09:46:52  Temperatur: 28 °C
+2026-12-10 09:47:43  Temperatur: 27 °C
+2026-12-10 09:48:13  Knap: double
+2026-12-10 09:48:13  Lampe: Kommando sendt
+2026-12-10 09:48:14  Knap: double
+2026-12-10 09:48:14  Lampe: Kommando sendt
+2026-12-10 09:48:15  Knap: double
+2026-12-10 09:48:15  Lampe: Kommando sendt
+2026-12-10 09:48:16  Knap: double
+2026-12-10 09:48:16  Lampe: Kommando sendt
+2026-12-10 09:48:17  Knap: double
+2026-12-10 09:48:17  Lampe: Kommando sendt
+2026-12-10 09:48:19  Knap: double
+2026-12-10 09:48:19  Lampe: Kommando sendt
+2026-12-10 09:48:20  Knap: double
+2026-12-10 09:48:20  Lampe: Kommando sendt
+2026-12-10 09:48:21  Knap: double
+2026-12-10 09:48:21  Lampe: Kommando sendt
+2026-12-10 09:48:22  Knap: double
+2026-12-10 09:48:22  Lampe: Kommando sendt
+2026-12-10 09:48:23  Knap: double
+2026-12-10 09:48:23  Lampe: Kommando sendt
+2026-12-10 09:48:24  Knap: double
+2026-12-10 09:48:24  Lampe: Kommando sendt
+2026-12-10 09:48:48  Temperatur: 26 °C
+2026-12-10 09:49:23  Knap: single
+2026-12-10 09:49:23  Lampe: Kommando sendt
+2026-12-10 09:49:29  Temperatur: 25 °C
+2026-12-10 09:51:00  Knap: single
+2026-12-10 09:51:00  Lampe: Kommando sendt
+2026-12-10 09:51:01  Knap: double
+2026-12-10 09:51:01  Lampe: Kommando sendt
+2026-12-10 09:51:05  Knap: double
+2026-12-10 09:51:05  Lampe: Kommando sendt
+2026-12-10 09:51:06  Knap: double
+2026-12-10 09:51:06  Lampe: Kommando sendt
+2026-12-10 09:51:08  Knap: double
+2026-12-10 09:51:08  Lampe: Kommando sendt
+2026-12-10 09:51:25  Temperatur: 24 °C
+2026-12-10 09:51:36  Knap: double
+2026-12-10 09:51:36  Lampe: Kommando sendt
+2026-12-10 09:51:38  Knap: double
+2026-12-10 09:51:38  Lampe: Kommando sendt
+2026-12-10 09:51:39  Knap: double
+2026-12-10 09:51:39  Lampe: Kommando sendt
+2026-12-10 09:51:40  Knap: double
+2026-12-10 09:51:40  Lampe: Kommando sendt
+2026-12-10 09:51:41  Knap: double
+2026-12-10 09:51:41  Lampe: Kommando sendt
+2026-12-10 09:51:48  Knap: double
+2026-12-10 09:51:48  Lampe: Kommando sendt
+2026-12-10 09:51:59  Knap: double
+2026-12-10 09:51:59  Lampe: Kommando sendt
+2026-12-10 09:52:04  Knap: double
+2026-12-10 09:52:04  Lampe: Kommando sendt
+2026-12-10 09:52:25  Knap: double
+2026-12-10 09:52:25  Lampe: Kommando sendt
+2026-12-10 09:52:26  Knap: double
+2026-12-10 09:52:26  Lampe: Kommando sendt
+2026-12-10 09:52:27  Knap: double
+2026-12-10 09:52:27  Lampe: Kommando sendt
+2026-12-10 09:52:28  Knap: double
+2026-12-10 09:52:28  Lampe: Kommando sendt
+2026-12-10 09:52:30  Knap: quadruple
+2026-12-10 09:52:38  Knap: triple
+2026-12-10 09:52:38  Lampe: Kommando sendt
+2026-12-10 09:52:38  Lampe: Slukket
+2026-12-10 09:52:40  Knap: single
+2026-12-10 09:52:40  Lampe: Kommando sendt
+2026-12-10 09:52:40  Lampe: Tændt
+2026-12-10 09:52:42  Knap: triple
+2026-12-10 09:52:42  Lampe: Kommando sendt
+2026-12-10 09:52:42  Lampe: Slukket
+2026-12-10 09:52:53  Knap: double
+2026-12-10 09:52:53  Lampe: Kommando sendt
+2026-12-10 09:52:53  Lampe: Tændt
+2026-12-10 09:52:56  Knap: double
+2026-12-10 09:52:56  Lampe: Kommando sendt
+2026-12-10 09:53:06  Knap: triple
+2026-12-10 09:53:06  Lampe: Kommando sendt
+2026-12-10 09:53:07  Lampe: Slukket
+2026-12-10 09:53:23  Knap: quadruple
+2026-12-10 09:53:23  Lampe: Tændt
+2026-12-10 09:53:35  Knap: quadruple
+2026-12-10 09:53:39  Knap: single
+2026-12-10 09:53:39  Lampe: Kommando sendt
+2026-12-10 09:53:41  Knap: triple
+2026-12-10 09:53:41  Lampe: Kommando sendt
+2026-12-10 09:53:41  Lampe: Slukket
+2026-12-10 09:54:37  Temperatur: 23 °C
+2026-12-10 09:56:51  Knap: double
+2026-12-10 09:56:51  Lampe: Kommando sendt
+2026-12-10 09:56:51  Lampe: Tændt
+2026-12-10 09:56:52  Knap: double
+2026-12-10 09:56:52  Lampe: Kommando sendt
+2026-12-10 09:56:53  Knap: double
+2026-12-10 09:56:53  Lampe: Kommando sendt
+2026-12-10 09:56:55  Knap: double
+2026-12-10 09:56:55  Lampe: Kommando sendt
+2026-12-10 09:56:56  Knap: double
+2026-12-10 09:56:56  Lampe: Kommando sendt
+2026-12-10 09:56:58  Knap: double
+2026-12-10 09:56:58  Lampe: Kommando sendt
+2026-12-10 09:57:00  Knap: double
+2026-12-10 09:57:00  Lampe: Kommando sendt
+2026-12-10 09:57:01  Knap: triple
+2026-12-10 09:57:01  Lampe: Kommando sendt
+2026-12-10 09:57:01  Lampe: Slukket
+2026-12-10 09:57:04  Knap: double
+2026-12-10 09:57:04  Lampe: Kommando sendt
+2026-12-10 09:57:04  Lampe: Tændt
+2026-12-10 09:57:09  Knap: single
+2026-12-10 09:57:09  Lampe: Kommando sendt
+2026-12-10 09:57:09  Knap: hold
+2026-12-10 09:57:10  Knap: double
+2026-12-10 09:57:10  Lampe: Kommando sendt
+2026-12-10 09:57:19  Knap: double
+2026-12-10 09:57:19  Lampe: Kommando sendt
+2026-12-10 09:57:27  Knap: double
+2026-12-10 09:57:27  Lampe: Kommando sendt
+2026-12-10 09:57:34  Knap: double
+2026-12-10 09:57:34  Lampe: Kommando sendt
+2026-12-10 09:57:41  Knap: double
+2026-12-10 09:57:41  Lampe: Kommando sendt
+2026-12-10 09:57:48  Knap: double
+2026-12-10 09:57:48  Lampe: Kommando sendt
+2026-12-10 09:57:53  Knap: double
+2026-12-10 09:57:53  Lampe: Kommando sendt
+2026-12-10 09:57:54  Knap: double
+2026-12-10 09:57:55  Lampe: Kommando sendt
+2026-12-10 09:57:55  Knap: double
+2026-12-10 09:57:55  Lampe: Kommando sendt
+2026-12-10 09:57:57  Knap: double
+2026-12-10 09:57:57  Lampe: Kommando sendt
+2026-12-10 09:58:06  Knap: double
+2026-12-10 09:58:06  Lampe: Kommando sendt
+2026-12-10 09:58:07  Knap: double
+2026-12-10 09:58:07  Lampe: Kommando sendt
+2026-12-10 09:58:09  Knap: double
+2026-12-10 09:58:09  Lampe: Kommando sendt
+2026-12-10 09:58:12  Knap: double
+2026-12-10 09:58:12  Lampe: Kommando sendt
+2026-12-10 09:58:16  Knap: double
+2026-12-10 09:58:16  Lampe: Kommando sendt
+2026-12-10 09:58:18  Knap: double
+2026-12-10 09:58:18  Lampe: Kommando sendt
+2026-12-10 09:58:22  Knap: double
+2026-12-10 09:58:22  Lampe: Kommando sendt
+2026-12-10 09:58:27  Knap: double
+2026-12-10 09:58:27  Lampe: Kommando sendt
+2026-12-10 09:58:35  Knap: double
+2026-12-10 09:58:35  Lampe: Kommando sendt
+2026-12-10 09:58:37  Knap: double
+2026-12-10 09:58:37  Lampe: Kommando sendt
+2026-12-10 09:58:42  Knap: double
+2026-12-10 09:58:42  Lampe: Kommando sendt
+2026-12-10 09:58:45  Knap: double
+2026-12-10 09:58:45  Lampe: Kommando sendt
+2026-12-10 09:58:52  Knap: double
+2026-12-10 09:58:52  Lampe: Kommando sendt
+2026-12-10 09:58:58  Knap: double
+2026-12-10 09:58:58  Lampe: Kommando sendt
+2026-12-10 09:59:03  Knap: double
+2026-12-10 09:59:03  Lampe: Kommando sendt
+2026-12-10 09:59:11  Knap: double
+2026-12-10 09:59:11  Lampe: Kommando sendt
+2026-12-10 09:59:14  Knap: double
+2026-12-10 09:59:14  Lampe: Kommando sendt
+2026-12-10 09:59:18  Knap: double
+2026-12-10 09:59:18  Lampe: Kommando sendt
+2026-12-10 09:59:20  Knap: double
+2026-12-10 09:59:20  Lampe: Kommando sendt
+2026-12-10 09:59:24  Knap: single
+2026-12-10 09:59:24  Lampe: Kommando sendt
+2026-12-10 09:59:25  Knap: double
+2026-12-10 09:59:25  Lampe: Kommando sendt
+2026-12-10 09:59:26  Knap: double
+2026-12-10 09:59:26  Lampe: Kommando sendt
+2026-12-10 09:59:28  Knap: double
+2026-12-10 09:59:28  Lampe: Kommando sendt
+2026-12-10 09:59:29  Knap: double
+2026-12-10 09:59:29  Lampe: Kommando sendt
+2026-12-10 09:59:32  Knap: double
+2026-12-10 09:59:32  Lampe: Kommando sendt
+2026-12-10 09:59:38  Knap: double
+2026-12-10 09:59:38  Lampe: Kommando sendt
+2026-12-10 09:59:42  Knap: double
+2026-12-10 09:59:42  Lampe: Kommando sendt
+2026-12-10 09:59:44  Knap: double
+2026-12-10 09:59:44  Lampe: Kommando sendt
+2026-12-10 09:59:46  Knap: double
+2026-12-10 09:59:46  Lampe: Kommando sendt
+2026-12-10 09:59:47  Knap: double
+2026-12-10 09:59:47  Lampe: Kommando sendt
+2026-12-10 09:59:49  Knap: double
+2026-12-10 09:59:49  Lampe: Kommando sendt
+2026-12-10 09:59:50  Knap: triple
+2026-12-10 09:59:50  Lampe: Kommando sendt
+2026-12-10 09:59:50  Lampe: Slukket
+2026-12-10 09:59:51  Knap: triple
+2026-12-10 09:59:51  Lampe: Kommando sendt
+2026-12-10 09:59:53  Knap: double
+2026-12-10 09:59:53  Lampe: Kommando sendt
+2026-12-10 09:59:53  Lampe: Tændt
+2026-12-10 09:59:55  Knap: double
+2026-12-10 09:59:55  Lampe: Kommando sendt
+2026-12-10 09:59:56  Knap: double
+2026-12-10 09:59:56  Lampe: Kommando sendt
+2026-12-10 09:59:58  Knap: double
+2026-12-10 09:59:58  Lampe: Kommando sendt
+2026-12-10 10:00:00  Knap: double
+2026-12-10 10:00:00  Lampe: Kommando sendt
+2026-12-10 10:00:02  Knap: single
+2026-12-10 10:00:02  Lampe: Kommando sendt
+2026-12-10 10:00:05  Knap: triple
+2026-12-10 10:00:05  Lampe: Kommando sendt
+2026-12-10 10:00:05  Lampe: Slukket
+2026-12-10 10:02:20  Temperatur: 22 °C
+2026-12-10 10:29:19  Knap: single
+2026-12-10 10:29:19  Lampe: Kommando sendt
+2026-12-10 10:29:19  Lampe: Tændt
+2026-12-10 10:29:20  Knap: double
+2026-12-10 10:29:20  Lampe: Kommando sendt
+2026-12-10 10:29:21  Knap: double
+2026-12-10 10:29:21  Lampe: Kommando sendt
+2026-12-10 10:29:22  Knap: double
+2026-12-10 10:29:22  Lampe: Kommando sendt
+2026-12-10 10:29:23  Knap: double
+2026-12-10 10:29:23  Lampe: Kommando sendt
+2026-12-10 10:29:24  Knap: double
+2026-12-10 10:29:24  Lampe: Kommando sendt
+2026-12-10 10:29:25  Knap: double
+2026-12-10 10:29:25  Lampe: Kommando sendt
+2026-12-10 10:29:26  Knap: double
+2026-12-10 10:29:26  Lampe: Kommando sendt
+2026-12-10 10:29:29  Knap: double
+2026-12-10 10:29:29  Lampe: Kommando sendt
+2026-12-10 10:29:31  Knap: double
+2026-12-10 10:29:31  Lampe: Kommando sendt
+2026-12-10 10:29:32  Knap: double
+2026-12-10 10:29:32  Lampe: Kommando sendt
+2026-12-10 10:29:33  Knap: double
+2026-12-10 10:29:33  Lampe: Kommando sendt
+2026-12-10 10:29:36  Knap: double
+2026-12-10 10:29:36  Lampe: Kommando sendt
+2026-12-10 10:29:38  Knap: double
+2026-12-10 10:29:38  Lampe: Kommando sendt
+2026-12-10 10:30:54  Knap: many
+2026-12-10 10:30:54  Lampe: Kommando sendt
+2026-12-10 10:30:57  Knap: single
+2026-12-10 10:30:57  Lampe: Kommando sendt
+2026-12-10 10:31:00  Knap: double
+2026-12-10 10:31:00  Lampe: Kommando sendt
+2026-12-10 10:31:01  Knap: double
+2026-12-10 10:31:01  Lampe: Kommando sendt
+2026-12-10 10:31:02  Knap: double
+2026-12-10 10:31:02  Lampe: Kommando sendt
+2026-12-10 10:31:03  Knap: double
+2026-12-10 10:31:03  Lampe: Kommando sendt
+2026-12-10 10:31:04  Knap: double
+2026-12-10 10:31:04  Lampe: Kommando sendt
+2026-12-10 10:31:05  Knap: double
+2026-12-10 10:31:05  Lampe: Kommando sendt
+2026-12-10 10:31:07  Knap: double
+2026-12-10 10:31:07  Lampe: Kommando sendt
+2026-12-10 10:31:07  Knap: double
+2026-12-10 10:31:08  Lampe: Kommando sendt
+2026-12-10 10:31:09  Knap: double
+2026-12-10 10:31:09  Lampe: Kommando sendt
+2026-12-10 10:31:10  Knap: double
+2026-12-10 10:31:10  Lampe: Kommando sendt
+2026-12-10 10:31:12  Knap: quadruple
+2026-12-10 10:32:06  Knap: double
+2026-12-10 10:32:06  Lampe: Kommando sendt
+2026-12-10 10:32:08  Knap: double
+2026-12-10 10:32:08  Lampe: Kommando sendt
+2026-12-10 10:32:09  Knap: double
+2026-12-10 10:32:09  Lampe: Kommando sendt
+2026-12-10 10:32:10  Knap: triple
+2026-12-10 10:32:10  Lampe: Kommando sendt
+2026-12-10 10:32:10  Lampe: Slukket
+2026-12-10 10:32:12  Knap: single
+2026-12-10 10:32:12  Lampe: Kommando sendt
+2026-12-10 10:32:12  Lampe: Tændt
+2026-12-10 10:32:18  Knap: double
+2026-12-10 10:32:18  Lampe: Kommando sendt
+2026-12-10 10:32:27  Knap: double
+2026-12-10 10:32:27  Lampe: Kommando sendt
+2026-12-10 10:32:29  Knap: triple
+2026-12-10 10:32:29  Lampe: Kommando sendt
+2026-12-10 10:32:29  Lampe: Slukket
+2026-12-10 10:32:31  Knap: single
+2026-12-10 10:32:31  Lampe: Kommando sendt
+2026-12-10 10:32:31  Lampe: Tændt
+2026-12-10 10:32:32  Knap: double
+2026-12-10 10:32:32  Lampe: Kommando sendt
+2026-12-10 10:32:34  Knap: quadruple
+2026-12-10 10:33:53  Knap: double
+2026-12-10 10:33:53  Lampe: Kommando sendt
+2026-12-10 10:33:54  Knap: double
+2026-12-10 10:33:54  Lampe: Kommando sendt

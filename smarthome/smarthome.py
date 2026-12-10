@@ -19,7 +19,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
 # ---------- Settings: change these ----------
-BROKER_IP = "192.168.0.159"   # IP address of the Raspberry Pi
+BROKER_IP = "172.20.10.5"   # IP address of the Raspberry Pi
 PORT = 1883
 
 # Names from the Zigbee2MQTT website (Devices page)
